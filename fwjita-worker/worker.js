@@ -63,7 +63,11 @@ async function handleGetCategories(env) {
   try {
     const tabsData = await fetchTabsData(env);
     const categories = [...new Set(tabsData.map(t => t.category))].sort();
-    return jsonResponse({ success: true, categories });
+    return jsonResponse({
+      success: true,
+      categories,
+      submissionsEnabled: Boolean(env.GITHUB_TOKEN && env.SUBMIT_PASSWORD)
+    });
   } catch (e) {
     return jsonResponse({ success: false, error: "获取分类失败" }, 500);
   }
@@ -122,8 +126,8 @@ async function handleGetLogs(env) {
 // ===== 提交新谱子 =====
 async function handleSubmit(request, env) {
   // 检查 GITHUB_TOKEN
-  if (!env.GITHUB_TOKEN) {
-    return jsonResponse({ success: false, error: "服务器未配置 GITHUB_TOKEN，提交功能暂不可用" }, 503);
+  if (!env.GITHUB_TOKEN || !env.SUBMIT_PASSWORD) {
+    return jsonResponse({ success: false, error: "在线投稿暂未开放，请通过邮件投稿。" }, 503);
   }
 
   try {

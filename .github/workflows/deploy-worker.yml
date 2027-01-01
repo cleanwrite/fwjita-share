@@ -1,9 +1,11 @@
-name: Deploy Worker
+name: Test Worker and deploy manually
 on:
   push:
     branches: [main]
     paths:
       - 'fwjita-worker/**'
+      - 'wrangler.toml'
+      - 'tests/worker.mjs'
       - '.github/workflows/deploy-worker.yml'
   workflow_dispatch:
 
@@ -30,10 +32,10 @@ jobs:
       - name: Run offline Worker tests
         run: node tests/worker.mjs
       - name: Build Worker
-        working-directory: fwjita-worker
         run: npx --yes wrangler@4.147.0 deploy --dry-run
       - name: Deploy to Cloudflare Workers
-        working-directory: fwjita-worker
+        # Cloudflare Workers Builds already deploys pushes to main.
+        if: github.event_name == 'workflow_dispatch'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

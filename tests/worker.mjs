@@ -19,6 +19,10 @@ globalThis.fetch=async(url,{method='GET',body,headers})=>{
 }
 const api=(path,method='GET',payload,token='admin-test')=>worker.fetch(new Request('https://unit.test/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(payload)}),env);
 const sample={password:'submit-test',category:'测试',songGroup:'文件 #1',files:[{name:'empty.gp5',base64:'YWJj'},{name:'demo.jpg',base64:'YWJj'}]};
+const categoriesRequest = new Request('https://unit.test/api/categories');
+assert.equal((await (await worker.fetch(categoriesRequest, {})).json()).submissionsEnabled,false);
+assert.equal((await (await api('categories')).json()).submissionsEnabled,true);
+assert.equal((await worker.fetch(new Request('https://unit.test/api/submit',{method:'POST'}),{})).status,503);
 assert.equal((await api('tabs-data','GET',undefined,'submit-test')).status,403);
 assert.equal((await api('submit','POST',{...sample,files:[...sample.files,sample.files[0]]})).status,400);
 assert.equal(files.size,0);

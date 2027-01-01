@@ -89,7 +89,14 @@
     <div class="modal-content submit-modal">
       <button class="close-btn" aria-label="关闭">&times;</button>
       <h2>提交新谱子</h2>
-      <p>请只提交原创或获授权的曲谱。单个文件 ≤ 10 MB，合计 ≤ 50 MB。</p><form id="submitForm">
+      <p>请只提交原创或获授权的曲谱。</p>
+      <p id="submitStatus" role="status">正在检查投稿服务…</p>
+      <div id="emailSubmission" hidden>
+        <p>请附上曲名、分类、署名和曲谱文件或分享链接。请勿发送密码。</p>
+        <a class="download" href="mailto:439109032@qq.com?subject=吉他谱投稿">发邮件给站长 · 439109032@qq.com ↗</a>
+      </div>
+      <form id="submitForm" hidden>
+        <p>单个文件 ≤ 10 MB，合计 ≤ 50 MB。</p>
         <div class="form-row">
           <label for="submitCategory">大分类 <span class="required">*</span></label>
           <select id="submitCategory">

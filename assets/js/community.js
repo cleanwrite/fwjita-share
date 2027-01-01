@@ -21,17 +21,32 @@
   }
   document.getElementById('submitForm').onsubmit=e=>{e.preventDefault(); submitTab()};
 
-  var API_BASE = 'https://fwjita-share.ss20211111705.workers.dev';
+  const API_BASE = location.hostname === 'fwjita.de5.net' ? '' : 'https://fwjita-share.ss20211111705.workers.dev';
+  let request;
 
   function openSubmitModal() {
+    request?.abort();
+    const submissionRequest = request = new AbortController();
+    const form = document.getElementById('submitForm');
+    const status = document.getElementById('submitStatus');
+    const email = document.getElementById('emailSubmission');
+    form.hidden = email.hidden = true;
+    status.textContent = '正在检查投稿服务…';
+    const timeout = setTimeout(() => submissionRequest.abort(), 9000);
     var select = document.getElementById('submitCategory');
     select.innerHTML = '<option value="">加载中...</option>';
-    fetch(API_BASE + '/api/categories')
+    fetch(API_BASE + '/api/categories', {signal: submissionRequest.signal})
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       })
       .then(function (data) {
+        if (request !== submissionRequest) return;
+        if (!data.success || !Array.isArray(data.categories)) throw Error('分类暂不可用');
+        const enabled = data.submissionsEnabled === true;
+        form.hidden = !enabled;
+        email.hidden = enabled;
+        status.textContent = enabled ? '' : '在线投稿暂未开放，欢迎通过邮件投稿。';
         select.innerHTML = '<option value="">-- 选择分类 --</option>';
         if (data.success && data.categories) {
           // 排序：单曲放最后
@@ -52,10 +67,11 @@
         newOpt.textContent = '+ 新建分类';
         select.appendChild(newOpt);
       })
-      .catch(function (err) {
-        select.replaceChildren(new Option('选择分类',''), ...Array.from(new Set(tabsData.map(t=>t.category)), c=>new Option(c,c)), new Option('+ 新建分类','__new__'));
-        console.error('Load categories failed:', err);
-      });
+      .catch(function () {
+        if (request !== submissionRequest) return;
+        status.textContent = '暂时无法连接投稿服务，请稍后重试或通过邮件投稿。';
+        email.hidden = false;
+      }).finally(() => clearTimeout(timeout));
 
     openModal('submitModal', document.activeElement);
   }
@@ -91,6 +107,8 @@
   }
 
   function closeSubmitModal() {
+    request?.abort();
+    request = null;
     closeModal('submitModal');
     document.getElementById('submitForm').reset();
     document.getElementById('fileTags').innerHTML = '';
@@ -100,6 +118,7 @@
   }
 
   function submitTab() {
+    if (document.getElementById('submitForm').hidden) return;
     if (isSubmitting) return;
     isSubmitting = true;
 
