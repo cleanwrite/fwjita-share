@@ -19,7 +19,7 @@ GitHub Pages 部署静态站点。Cloudflare Workers Builds 从根目录的 `wra
 
 在 Cloudflare 的 Worker Secrets 中配置 `GITHUB_TOKEN`（仅本仓库 Contents 读写）、`SUBMIT_PASSWORD` 和独立的 `ADMIN_PASSWORD`。不要将凭据写入源码。未配置投稿时，用户可以通过邮件联系站长。发布后访问 `/api/categories` 检查分类是否正常返回。
 
-自行部署时需替换 Worker 内的 GitHub 仓库地址、KV 绑定和 `assets/js/community.js` 内的 API 地址。测试用例使用模拟数据，在 Node.js 24 或更高版本运行 `node tests/worker.mjs`。
+自行部署时需替换 Worker 内的 GitHub 仓库地址、KV 绑定和 `assets/js/community-v2.js` 内的 API 地址。测试用例使用模拟数据，在 Node.js 24 或更高版本运行 `node tests/worker.mjs`。
 
 ## 第三方资源
 
