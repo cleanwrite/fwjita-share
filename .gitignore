@@ -16,3 +16,6 @@ Thumbs.db
 
 # 敏感信息
 SECRETS.md
+.wrangler/
+.dev.vars*
+.env*

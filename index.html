@@ -1,59 +1,71 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="format-detection" content="telephone=no">
-  <title>吉他谱分享站</title>
-  <link rel="stylesheet" href="assets/css/tokens.css">
-  <link rel="stylesheet" href="assets/css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fw 吉他谱 · 在线曲库与练习室</title>
+<meta name="description" content="搜索吉他谱，打开本地 Guitar Pro、PDF 或图片。用节拍器练指法，随时查和弦。">
+<link rel="icon" href="assets/pick.svg">
+<link rel="stylesheet" href="assets/css/studio.css">
+<script defer src="assets/js/tabs-data.js"></script>
+<script defer src="assets/js/community.js"></script>
+<script defer src="assets/js/studio.js"></script>
+<script defer src="assets/js/practice.js"></script>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="header-text">
-        <h1>吉他谱分享站 <span class="signature">fw</span></h1>
-        <p class="subtitle">GPX / PDF / 图片，在线预览即开即用</p>
-      </div>
-      <div class="header-links">
-        <button class="submit-btn" id="openSubmitBtn">+ 提交谱子</button>
-        <button class="admin-btn" id="openAdminBtn">管理</button>
-        <a href="https://wwatq.lanzn.com/b00v0d8wef" target="_blank" class="link-item">
-          <span class="link-label">蓝奏云</span>
-          <span class="link-meta">密码 ac6x</span>
-        </a>
-        <a href="https://pan.quark.cn/s/0570ac921bc7?pwd=b3jG" target="_blank" class="link-item">
-          <span class="link-label">夸克网盘</span>
-          <span class="link-meta">提取码 b3jG</span>
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <section class="toolbar">
-      <button id="back-btn" class="back-btn">← 返回</button>
-      <div class="search-box">
-        <input type="text" id="search-input" placeholder="搜索吉他谱...">
-      </div>
-      <button id="credits-btn" class="credits-btn">致谢</button>
-    </section>
-
-    <section id="tab-list" class="tab-list" aria-label="吉他谱列表"></section>
-  </main>
-
-  <!-- 预览弹窗 -->
-  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-content">
-      <button class="close-btn" aria-label="关闭">&times;</button>
-      <h2 id="modal-title"></h2>
-      <div id="modal-contributor"></div>
-      <div id="modal-body"></div>
-    </div>
-  </div>
-
+<header class="wrap">
+<a href="./" class="brand"><img src="assets/pick.svg" width="40" height="40" alt="">fw 吉他谱</a>
+<nav aria-label="曲库视图">
+<button data-view="all" aria-pressed="true">全部曲谱</button>
+<button data-view="stars">我的收藏</button>
+<button data-view="recent">最近打开</button>
+<button data-view="practice">练习室</button>
+</nav>
+<div class="actions"><button id="openLocal" title="在浏览器中打开本地文件"><svg viewBox="0 0 24 24"><path d="M3 18V5h6l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg> 本地读谱</button>
+<input type="file" hidden id="file" accept=".gp,.gp3,.gp4,.gp5,.gp7,.gp8,.gpx,.pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp">
+<button class="solid" id="openSubmitBtn">＋ 投稿</button></div>
+</header>
+<main class="wrap">
+<div id="library">
+<section class="hero">
+<small>FW GUITAR &nbsp; / &nbsp; <span id="stats"></span></small>
+<h1>今天，弹点什么？</h1>
+<label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input type="search" placeholder="搜索曲名、分类、贡献者…" aria-label="搜索曲谱" id="q"><kbd>/</kbd></label>
+<button id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c6 0 6 12 12 12h3l-3-3m0 6 3-3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3l-3-3m0 6 3-3"/></svg> 随机来一首</button>
+</section>
+<div class="toolrow">
+<h2 id="heading">全部曲谱</h2>
+<div class="filters" aria-label="曲谱格式"><button data-format="" aria-pressed="true">全部</button><button data-format="gp">Guitar Pro</button><button data-format="pdf">PDF</button><button data-format="images">图片</button></div>
+<select id="category" aria-label="分类"><option value="">全部分类</option></select>
+<select id="order" aria-label="排序"><option value="new">最新收录</option><option value="name">曲名排序</option><option value="old">最早收录</option></select>
+</div>
+<div class="status"><span id="count" role="status"></span><button hidden id="reset">清空筛选 ×</button><button id="clear" hidden>清空最近记录</button></div>
+<section id="list" aria-label="吉他谱列表"></section>
+<button class="solid" id="more">加载更多 ↓</button>
+</div>
+<section id="practice" hidden>
+<div class="practice-top"><small>PRACTICE ROOM</small><h1>练习室</h1></div>
+<div class="tools">
+<section><h2>和弦速查</h2><div id="chords"></div><div id="diagram"></div><p>从左到右为 6 弦到 1 弦。× 不弹，○ 空弦。实心圆是按弦位置。</p></section>
+<div>
+<section><h2>节拍器</h2>
+<div class="tempo"><button id="minus" aria-label="减速">−</button><strong><output id="bpm">80</output> BPM</strong><button id="plus" aria-label="加速">＋</button></div>
+<input id="speed" aria-label="每分钟拍数" type="range" min="35" max="220" value="80">
+<div id="beats"></div>
+<select id="meter" aria-label="每小节拍数"><option>4</option><option>3</option><option>2</option><option>6</option></select> 拍
+<button class="solid" id="tick">开始</button><button id="tap">点击测速</button></section>
+<section><h2>爬格子 <span id="step"></span></h2><div id="drill"></div><p>1 到 4 代表食指到小指，每指负责一品。跟着节拍一拍一指，从低音弦练到高音弦。</p><button id="next">下一组 →</button></section>
+</div></div>
+</section>
+</main>
+<dialog id="viewer" aria-labelledby="title">
+<div class="dialog-head"><h2 id="title"></h2><button class="exit" aria-label="关闭">×</button></div>
+<div id="byline"></div><div id="modes"></div>
+<div id="preview"></div>
+</dialog>
   <!-- 致谢弹窗 -->
-  <div id="credits-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <dialog id="credits-modal" class="community">
     <div class="modal-content credits-content">
       <button class="close-btn" aria-label="关闭">&times;</button>
       <h2>致谢墙</h2>
@@ -70,14 +82,14 @@
         <p class="credits-promise">上传后你的 B站昵称会作为贡献者显示在谱子上</p>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- 提交弹窗 -->
-  <div id="submitModal" class="modal hidden" role="dialog" aria-modal="true">
+  <dialog id="submitModal" class="community">
     <div class="modal-content submit-modal">
       <button class="close-btn" aria-label="关闭">&times;</button>
       <h2>提交新谱子</h2>
-      <form id="submitForm">
+      <p>请只提交原创或获授权的曲谱。单个文件 ≤ 10 MB，合计 ≤ 50 MB。</p><form id="submitForm">
         <div class="form-row">
           <label for="submitCategory">大分类 <span class="required">*</span></label>
           <select id="submitCategory">
@@ -110,10 +122,10 @@
         <button type="button" id="submitWish" class="submit-form-btn">提交</button>
       </form>
     </div>
-  </div>
+  </dialog>
 
   <!-- 管理员面板 -->
-  <div id="adminModal" class="modal hidden" role="dialog" aria-modal="true">
+  <dialog id="adminModal" class="community">
     <div class="modal-content admin-modal">
       <button class="close-btn" aria-label="关闭">&times;</button>
       <h2>管理面板</h2>
@@ -129,27 +141,12 @@
         <div id="adminTabContent"></div>
       </div>
     </div>
-  </div>
+  </dialog>
 
-  <footer>
-    <div class="footer-disclaimer">
-      ⚠️ 本站内容均来源于网络，仅供学习交流使用。如涉及版权问题，请联系删除，本人不负任何法律责任。
-    </div>
-    <div class="footer-links">
-      <a href="https://fwblog.de5.net/" target="_blank" rel="noopener" class="footer-link">← 回主站</a>
-      <span class="divider">·</span>
-      <span>Powered by alphaTab</span>
-      <span class="divider">·</span>
-      <a href="https://github.com/cleanwrite" target="_blank" rel="noopener" class="footer-link">GitHub</a>
-      <span class="divider">·</span>
-      <a href="https://space.bilibili.com/590547783" target="_blank" rel="noopener" class="footer-link">Bilibili</a>
-      <span class="divider">·</span>
-      <span class="signature">fw</span>
-    </div>
-  </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.8.4/dist/alphaTab.min.js"></script>
-  <script src="https://cleanwrite.github.io/fwjita-share/assets/js/tabs-data.js"></script>
-  <script src="assets/js/main.js"></script>
-</body>
-</html>
+<footer class="wrap">
+<div><button id="credits-btn">贡献者</button><a href="https://fwblog.de5.net/">fw 的博客 ↗</a><a href="https://minimal-mistakes.ss20211111705.workers.dev/">博客备用</a><a href="https://github.com/cleanwrite/fwjita-share">GitHub ↗</a>
+<button id="openAdminBtn">管理</button></div>
+<div><a href="https://wwatq.lanzn.com/b00v0d8wef">蓝奏云 · ac6x</a><a href="https://pan.quark.cn/s/0570ac921bc7?pwd=b3jG">夸克网盘 · b3jG</a></div>
+<p>仅供学习交流。请只投稿自己拥有或已获授权的作品。<a href="mailto:439109032@qq.com">版权与下架联系</a> · 读谱由 alphaTab 提供</p></footer>
+</body></html>

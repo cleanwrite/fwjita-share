@@ -47,6 +47,11 @@ export default {
       if (!await checkAdminAuth(request, env)) return jsonResponse({ error: "未授权" }, 403);
       return await handleGetLogs(env);
     }
+    if (url.pathname === "/api/admin/logs/clear" && request.method === "POST") {
+      if (!await checkAdminAuth(request, env)) return jsonResponse({ error: "未授权" }, 403);
+      await env.KV_LOCK?.put("admin_logs", JSON.stringify([]));
+      return jsonResponse({ success: true, message: "日志已清空" });
+    }
 
     // 反代 GitHub Pages
     return await proxyToGitHub(request, url);
@@ -77,35 +82,30 @@ async function handleGetTabsData(env) {
 // ===== 删除谱子 =====
 async function handleDeleteTab(id, env) {
   try {
-    const tabsData = await fetchTabsData(env);
-    const idx = tabsData.findIndex(t => t.id === id);
-    if (idx === -1) return jsonResponse({ success: false, error: "谱子不存在" }, 404);
-
-    const tab = tabsData[idx];
-    // 删除关联文件
-    const filesToDelete = [];
-    if (tab.files.gpx) filesToDelete.push(tab.files.gpx);
-    if (tab.files.pdf) filesToDelete.push(tab.files.pdf);
-    if (tab.files.images) filesToDelete.push(...tab.files.images);
-
-    for (const filePath of filesToDelete) {
-      await deleteFileFromGitHub(env, filePath);
+    const { tabsData, sha } = await fetchTabsDataWithSha(env);
+    const index = tabsData.findIndex(t => t.id === id);
+    if (index === -1) return jsonResponse({ success: false, error: "谱子不存在" }, 404);
+    const [tab] = tabsData.splice(index, 1);
+    // Publish the index first. A stale request must never remove a referenced file.
+    if (!await updateTabsDataWithSha(env, tabsData, "Delete tab: " + tab.title, sha)) {
+      return jsonResponse({ success: false, error: "索引更新失败，请刷新后重试" }, 409);
     }
-
-    // 删除空目录
-    const dirPath = `assets/tabs/${tab.category}/${tab.song_group || tab.title}`;
-    await tryDeleteDir(env, dirPath);
-
-    // 更新 tabs-data.js
-    tabsData.splice(idx, 1);
-    await updateTabsData(env, tabsData, `Delete tab: ${tab.title} (id=${id})`);
+    const referenced = new Set(tabsData.flatMap(t => Object.values(t.files).flat()));
+    const pending = [];
+    for (const path of new Set(Object.values(tab.files).flat())) {
+      if (referenced.has(path)) continue;
+      try {
+        if (!path.startsWith("assets/tabs/") || !await deleteFileFromGitHub(env, path)) pending.push(path);
+      } catch { pending.push(path); }
+    }
 
     // 记录日志
     await appendLog(env, { action: "delete", tabId: id, title: tab.title, time: new Date().toISOString() });
 
-    return jsonResponse({ success: true, message: `已删除 "${tab.title}"` });
+    return jsonResponse({ success: true, pending, message: pending.length ? "索引已更新，部分文件待清理" : "已删除" });
   } catch (e) {
-    return jsonResponse({ success: false, error: "删除失败" }, 500);
+    console.error("Delete error:", e);
+    return jsonResponse({ success: false, error: "删除失败: " + (e.message || "未知错误") }, 500);
   }
 }
 
@@ -171,7 +171,7 @@ async function handleSubmit(request, env) {
       return jsonResponse({ success: false, error: "密码错误" }, 403);
     }
 
-    if (!category || !songGroup) {
+    if (!category || !songGroup || category === "." || songGroup === ".") {
       return jsonResponse({ success: false, error: "分类和歌曲名不能为空" }, 400);
     }
 
@@ -179,7 +179,26 @@ async function handleSubmit(request, env) {
       return jsonResponse({ success: false, error: "请至少上传一个文件" }, 400);
     }
 
-    // 并发生锁检查
+    let total = 0;
+    const names = new Set();
+    const types = new Set();
+    for (const f of files) {
+      const ext = "." + f.name.split(".").pop().toLowerCase();
+      const group = Object.keys(ALLOWED_EXT).find(k => ALLOWED_EXT[k].includes(ext));
+      const name = sanitizeFilename(f.name);
+      if (!group || names.has(name) || (group !== "jpg" && types.has(group))) {
+        return jsonResponse({ success: false, error: "请检查文件格式和重名文件，每次限一份 GP 和一份 PDF" }, 400);
+      }
+      const bytes = f.file ? f.file.size : Math.floor(f.base64.replace(/=+$/, "").length * 3 / 4);
+      total += bytes;
+      if (!bytes || bytes > MAX_FILE_SIZE || total > MAX_TOTAL_SIZE) {
+        return jsonResponse({ success: false, error: "文件为空或超过大小上限" }, 413);
+      }
+      names.add(name);
+      types.add(group);
+      f.type = group === "gpx" ? ext.slice(1) : group;
+    }
+
     const lockKey = "submit_lock";
     const lock = await env.KV_LOCK?.get(lockKey);
     if (lock) {
@@ -195,15 +214,7 @@ async function handleSubmit(request, env) {
       const formats = new Set();
 
       for (const f of files) {
-        const ext = "." + (f.name.split(".").pop() || "").toLowerCase();
-        let fileType = null;
-        for (const [type, exts] of Object.entries(ALLOWED_EXT)) {
-          if (exts.includes(ext)) { fileType = type; break; }
-        }
-        if (!fileType) {
-          return jsonResponse({ success: false, error: `不支持的文件格式: ${f.name}` }, 400);
-        }
-
+        const fileType = f.type;
         let base64Content;
         if (f.base64) {
           // JSON 格式：直接使用 base64
@@ -226,7 +237,7 @@ async function handleSubmit(request, env) {
 
       // 原子性更新 tabs-data.js
       const result = await atomicUpdateTabsData(env, (tabsData) => {
-        const newId = Math.max(0, ...tabsData.map(t => t.id || 0)) + 1;
+        const newId = Math.max(Date.now(), ...tabsData.map(t => t.id || 0)) + 1;
         const newEntry = {
           id: newId,
           title: songGroup,
@@ -254,7 +265,7 @@ async function handleSubmit(request, env) {
 
       return jsonResponse({
         success: true,
-        message: "提交成功！刷新页面即可看到新谱子",
+        message: "提交成功，站点部署完成后即可看到新谱子。",
         entry: result.entry,
       });
     } finally {
@@ -262,50 +273,27 @@ async function handleSubmit(request, env) {
     }
   } catch (e) {
     console.error("Submit error:", e);
-    return jsonResponse({ success: false, error: "提交失败: " + (e.message || "请稍后重试") }, 500);
+    return jsonResponse({ success: false, error: "投稿失败，请稍后重试" }, 500);
   }
 }
 
 // ===== 反代 GitHub Pages =====
 async function proxyToGitHub(request, url) {
-  const targetUrl = GITHUB_PAGES + url.pathname + url.search;
-  const response = await fetch(targetUrl, {
-    method: request.method,
-    headers: {
-      "User-Agent": request.headers.get("User-Agent") || "Mozilla/5.0",
-      Accept: request.headers.get("Accept") || "*/*",
-    },
-    redirect: "follow",
-  });
-
-  const newHeaders = new Headers(response.headers);
-  newHeaders.set("Access-Control-Allow-Origin", "*");
-
-  const contentType = response.headers.get("Content-Type") || "";
-  if (contentType.includes("text/html")) {
-    newHeaders.set("Cache-Control", "no-cache, no-store, must-revalidate");
-  } else {
-    newHeaders.set("Cache-Control", "public, max-age=300");
+  if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
+  const headers = new Headers();
+  for (const key of ["Accept", "Range", "If-None-Match", "If-Modified-Since", "If-Range"]) {
+    if (request.headers.has(key)) headers.set(key, request.headers.get(key));
   }
-
-  // 所有资源：显式 UTF-8 解码 + 禁用自动压缩
-  newHeaders.set("Content-Encoding", "identity"); // 禁用 Brotli/Gzip 自动压缩
-
-  if (contentType.includes("text/") || contentType.includes("application/javascript") || contentType.includes("application/json")) {
-    newHeaders.set("Content-Type", contentType + "; charset=utf-8");
-    const text = await response.text();
-    return new Response(text, {
-      status: response.status,
-      statusText: response.statusText,
-      headers: newHeaders,
-    });
-  }
-
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers: newHeaders,
+  const response = await fetch(GITHUB_PAGES + url.pathname + url.search, {
+    method: request.method, headers, redirect: "follow"
   });
+  const result = new Response(response.body, response);
+  const type = result.headers.get("Content-Type") || "";
+  const revalidate = !response.ok || type.includes("text/html") || url.pathname.endsWith("/tabs-data.js");
+  result.headers.set("Cache-Control", revalidate ? "no-cache" :
+    url.pathname.includes("/alphatab/") ? "public, max-age=86400" : "public, max-age=300");
+  result.headers.set("Access-Control-Allow-Origin", "*");
+  return result;
 }
 
 // ===== GitHub API 操作 =====
@@ -342,17 +330,12 @@ async function uploadToGitHub(env, path, base64Content, message) {
     "Content-Type": "application/json",
   };
 
-  let sha = null;
-  const checkResp = await fetch(`${GITHUB_API}/contents/${path}`, { headers });
-  if (checkResp.ok) {
-    const existing = await checkResp.json();
-    sha = existing.sha;
-  }
-
+  // Create only. An existing asset may still be referenced by another entry.
+  path = path.split("/").map(encodeURIComponent).join("/");
   const resp = await fetch(`${GITHUB_API}/contents/${path}`, {
     method: "PUT",
     headers,
-    body: JSON.stringify({ message, content: base64Content, ...(sha && { sha }) }),
+    body: JSON.stringify({ message, content: base64Content }),
   });
   return resp.ok;
 }
@@ -364,19 +347,16 @@ async function deleteFileFromGitHub(env, path) {
     Accept: "application/vnd.github.v3+json",
     "Authorization": `token ${token}`,
   };
+  path = path.split("/").map(encodeURIComponent).join("/");
   const checkResp = await fetch(`${GITHUB_API}/contents/${path}`, { headers });
-  if (!checkResp.ok) return;
+  if (!checkResp.ok) return checkResp.status === 404;
   const { sha } = await checkResp.json();
-  await fetch(`${GITHUB_API}/contents/${path}`, {
+  const result = await fetch(`${GITHUB_API}/contents/${path}`, {
     method: "DELETE",
     headers,
-    body: JSON.stringify({ message: `Delete ${path}`, sha }),
+    body: JSON.stringify({ message: "Remove tab file", sha }),
   });
-}
-
-async function tryDeleteDir(env, dirPath) {
-  // GitHub API 不支持直接删目录，通过删目录下的 .gitkeep 实现
-  await deleteFileFromGitHub(env, `${dirPath}/.gitkeep`).catch(() => {});
+  return result.ok;
 }
 
 async function updateTabsDataWithSha(env, tabsData, message, sha) {
@@ -447,7 +427,7 @@ async function appendLog(env, logEntry) {
   logs.unshift(logEntry);
   // 保留最近 100 条
   if (logs.length > 100) logs.length = 100;
-  await env.KV_LOCK.put("admin_logs", JSON.stringify(logs));
+  await env.KV_LOCK.put("admin_logs", JSON.stringify(logs)).catch(() => console.warn("Log write failed"));
 }
 
 // ===== 辅助函数 =====
@@ -486,22 +466,23 @@ function sanitizeName(name) {
   return name.replace(/[<>]/g, "").slice(0, 50);
 }
 
+const GPX_TYPES = ["gp", "gp3", "gp4", "gp5", "gp7", "gp8", "gpx"];
+
 function buildFilesObject(uploadedFiles) {
   const files = {};
-  const gpxFiles = uploadedFiles.filter(f => f.type === "gpx");
-  const pdfFiles = uploadedFiles.filter(f => f.type === "pdf");
+  // 找到第一个 GPX 家族文件，用其实际扩展名作为 key
+  const gpxFile = uploadedFiles.find(f => GPX_TYPES.includes(f.type));
+  const pdfFile = uploadedFiles.find(f => f.type === "pdf");
   const imgFiles = uploadedFiles.filter(f => f.type === "jpg");
-  if (gpxFiles.length > 0) files.gpx = gpxFiles[0].path;
-  if (pdfFiles.length > 0) files.pdf = pdfFiles[0].path;
+  if (gpxFile) files[gpxFile.type] = gpxFile.path;
+  if (pdfFile) files.pdf = pdfFile.path;
   if (imgFiles.length > 0) files.images = imgFiles.map(f => f.path);
   return files;
 }
 
 async function checkAdminAuth(request, env) {
-  const provided = request.headers.get("Authorization")?.replace("Bearer ", "") || new URL(request.url).searchParams.get("key") || "";
-  // 优先检查 ADMIN_PASSWORD，否则回退到 SUBMIT_PASSWORD
-  const adminPwd = env.ADMIN_PASSWORD || env.SUBMIT_PASSWORD || "";
-  return await timingSafeEqual(provided, adminPwd);
+  const provided = request.headers.get("Authorization")?.replace(/^Bearer /, "") || "";
+  return await timingSafeEqual(provided, env.ADMIN_PASSWORD || "");
 }
 
 async function timingSafeEqual(provided, expected) {
