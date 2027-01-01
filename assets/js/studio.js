@@ -101,21 +101,56 @@
   function render(){
     const words=$('#q').value.trim().toLowerCase().split(/\s+/);
     const category=$('#category').value;
-    visible=tabs.filter(t=>(!section||t.section===section)&&(view==='all'||lists[view]?.includes(t.id))&&(!format||t.files[format])&&
-      (!category||t.category===category)&&words.every(w=>t.term.includes(w)));
+    const filters=[
+      ['搜索',$('#q').value.trim(),t=>words.every(w=>t.term.includes(w)),()=>{$('#q').value=''}],
+      ['分区',section,t=>t.section===section,()=>{section='';rebuild()}],
+      ['分类',category,t=>t.category===category,()=>{$('#category').value=''}],
+      ['格式',formats[format],t=>t.files[format],()=>{format=''}]
+    ].filter(([,value])=>value);
+    const pool=view==='all'?tabs:tabs.filter(t=>lists[view]?.includes(t.id));
+    visible=pool.filter(t=>filters.every(f=>f[2](t)));
+    const chips=$('#filterChips');
+    $('#activeFilters').hidden=!filters.length;
+    chips.replaceChildren(...filters.map(([label,value,,remove],i)=>{
+      const chip=button('',()=>{
+        remove();limit=20;render();
+        const next=chips.children[i]||chips.lastElementChild||$('#count');
+        next.focus({preventScroll:true});
+      });
+      const text=label+' · '+value;
+      chip.append(make('span',text),make('b','×'));
+      chip.title=text;
+      chip.setAttribute('aria-label','取消'+label+'筛选 '+value);
+      return chip;
+    }));
     const order=$('#order').value;
     visible.sort((a,b)=>view==='recent'?lists.recent.indexOf(a.id)-lists.recent.indexOf(b.id):
       order==='name'?a.title.localeCompare(b.title,'zh'):order==='old'?a.id-b.id:b.id-a.id);
     $('#order').hidden=view==='recent';
     $('#clear').hidden=view!=='recent'||!lists.recent.length;
-    $('#reset').hidden=!section&&!category&&!format&&!words[0];
     $('#shuffle').disabled=!visible.length;
     $('#count').textContent='共 '+visible.length+' 份曲谱';
     $('#more').hidden=visible.length<=limit;
     const list=$('#list');
     list.replaceChildren(...visible.slice(0,limit).map(card));
     if(!visible.length){
-      list.append(make('p',!tabs.length?'曲库未能载入，请刷新重试。':!$('#reset').hidden?'没有匹配的曲谱，试试清空筛选。':view==='stars'?'点曲谱旁的爱心，就能在这里找到它。':'打开曲谱后，最近的 200 条记录会保存在这台设备。','empty'));
+      const empty=make('div',null,'empty');
+      if(!pool.length){
+        empty.textContent=!tabs.length?'曲库未能载入，请刷新重试。':view==='stars'?'点曲谱旁的爱心，就能在这里找到它。':'打开曲谱后，最近的 200 条记录会保存在这台设备。';
+      }else{
+        empty.textContent='没有匹配的曲谱';
+        const options=filters.map(([label],i)=>{
+          const count=pool.filter(t=>filters.every((f,j)=>j===i||f[2](t))).length;
+          return {label,i,count};
+        }).filter(o=>o.count).sort((a,b)=>a.count-b.count);
+        const actions=make('div',null,'relax');
+        for(const {label,i,count} of options){
+          actions.append(button('取消'+label+'筛选 · 查看 '+count+' 份',()=>chips.children[i].click()));
+        }
+        if(!options.length)actions.append(button('清空筛选 · 查看 '+pool.length+' 份',()=>$('#reset').click()));
+        empty.append(actions);
+      }
+      list.append(empty);
     }
     all('[data-format]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.format===format));
   }
@@ -138,7 +173,7 @@
   });
   all('[data-format]').forEach(b=>b.onclick=()=>{format=b.dataset.format;limit=20;render()});
   for(const el of all('#q,#category,#order'))el.oninput=()=>{limit=20;render()};
-  $('#reset').onclick=reset;
+  $('#reset').onclick=()=>{reset();$('#count').focus({preventScroll:true})};
   $('#clear').onclick=()=>{if(confirm('清空这台设备的最近记录？之前的自动备份仍会保留。')){save('recent',[]);render()}};
   $('#more').onclick=()=>{limit+=20;render()};
   $('#shuffle').onclick=()=>show(visible[Math.floor(Math.random()*visible.length)]);

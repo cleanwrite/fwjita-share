@@ -39,12 +39,12 @@
 
 </script>
 <link rel="icon" href="assets/pick.svg">
-<link rel="stylesheet" href="assets/css/studio.css?v=5">
+<link rel="stylesheet" href="assets/css/studio.css?v=6">
 <script defer src="assets/js/tabs-data.js"></script>
 <link rel="stylesheet" href="assets/css/upload.css?v=1">
 <script defer src="assets/js/community-v3.js?v=9"></script>
 <script defer src="assets/js/upload.js?v=2"></script>
-<script defer src="assets/js/studio.js?v=8"></script>
+<script defer src="assets/js/studio.js?v=9"></script>
 <link rel="stylesheet" href="assets/css/lab.css?v=7">
 <script defer src="assets/js/exercises.js?v=7"></script>
 <script defer src="assets/js/lab.js?v=7"></script>
@@ -82,7 +82,10 @@
 <select id="order" aria-label="排序"><option value="new">最新收录</option><option value="name">曲名排序</option><option value="old">最早收录</option></select>
 </div>
 <div id="sections" aria-label="分区"></div>
-<div class="status"><span id="count" role="status"></span><button hidden id="reset">清空筛选 ×</button><button id="clear" hidden>清空最近记录</button><button id="dataBtn" data-open-storage aria-haspopup="dialog">本机数据</button></div>
+<div id="activeFilters" role="group" aria-label="当前筛选" hidden>
+<div id="filterChips"></div><button id="reset">清空筛选</button>
+</div>
+<div class="status"><span id="count" tabindex="-1" role="status"></span><button id="clear" hidden>清空最近记录</button><button id="dataBtn" data-open-storage aria-haspopup="dialog">本机数据</button></div>
 <section id="list" aria-label="吉他谱列表"></section>
 <button class="solid" id="more">加载更多 ↓</button>
 </div>
