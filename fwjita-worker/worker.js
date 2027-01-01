@@ -112,8 +112,21 @@ async function recycle(req,env,id,restore){
 }
 async function update(req,env,id){
   const input=await req.json().catch(()=>null);
+  if(input?.gradeOnly===true){
+    if(!['入门','基础','进阶','挑战'].includes(input.difficulty))return fail('请选择难度');
+    const patch={difficulty:input.difficulty,estimated:input.estimated===true};
+    const result=await env.DB.prepare("UPDATE library SET data=json_patch(data,?),revision=revision+1,updated=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND json_extract(data,'$.trashedFrom') IS NULL")
+      .bind(JSON.stringify(patch),id,Number(input.revision)).run();
+    if(result.meta.changes!==1)return fail('记录已更新，请刷新后重试',409);
+    return json({success:true});
+  }
   const meta=input&&fields(input);
   if(!meta||!['pending','live','archived'].includes(input.state))return fail('请检查标题、分区和状态');
+  if(input.source){
+    if(typeof input.source!=='string'||!/^https:\/\/commons\.wikimedia\.org\/wiki\/File%3A[^?#\s]{1,450}\.pdf$/.test(input.source))return fail('来源链接不受支持');
+    meta.source=input.source;
+  }
+  if(input.estimated===false)meta.estimated=false;
   const result=await env.DB.prepare('UPDATE library SET data=json_patch(data,?),state=?,revision=revision+1,updated=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND json_extract(data,\'$.trashedFrom\') IS NULL')
     .bind(JSON.stringify(meta),input.state,id,Number(input.revision)).run();
   if(result.meta.changes!==1)return fail('记录已更新，请刷新后重试',409);

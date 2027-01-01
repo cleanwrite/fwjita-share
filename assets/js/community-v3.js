@@ -72,7 +72,7 @@
       if(!auth||session!==auth)break;
       const {title,artist,category,section,revision,state}=item;
       try{
-        await api('tabs/'+item.id,{method:'PATCH',body:JSON.stringify({title,artist,category,section,revision,state,...changes})});
+        await api('tabs/'+item.id,{method:'PATCH',body:JSON.stringify(changes.difficulty?{gradeOnly:true,revision,difficulty:changes.difficulty}:{title,artist,category,section,revision,state,...changes})});
       }catch{failed++}
     }
     document.dispatchEvent(new Event('library-refresh'));
@@ -129,6 +129,7 @@
       if(state!==item.state&&!confirm((state==='live'?'确认公开':'确认下架')+'「'+inputs.title.value+'」？'))return;
       const body={state,revision:item.revision};
       for(const [k,input] of Object.entries(inputs))body[k]=input.value;
+      if(body.difficulty!==item.difficulty)body.estimated=false;
       await api('tabs/'+item.id,{method:'PATCH',body:JSON.stringify(body)});
       document.dispatchEvent(new Event('library-refresh'));
       await refresh();

@@ -68,6 +68,10 @@
     const d=$('#scoreInfo');
     d.replaceChildren();d.hidden=!tab.id;
     if(!tab.id)return;
+    if(tab.source?.startsWith('https://commons.wikimedia.org/wiki/File%3A')){
+      const ref=make('a','公版原谱 · 查看馆藏与版本 ↗','download');
+      ref.href=tab.source;ref.target='_blank';ref.rel='noopener noreferrer';d.append(ref);
+    }
     const level=$('#difficulty').cloneNode(true);
     level.id='personalLevel';level.setAttribute('aria-label','我的难度');
     level.options[0].text='跟随曲库';
@@ -164,7 +168,11 @@
       const ext=k==='gp'?tab.files.gp.split('.').pop().toUpperCase():formats[k];
       badges.append(make('span',ext,k));
     }
-    if(levelOf(tab))badges.prepend(make('span',levelOf(tab),'grade'));
+    if(levelOf(tab)){
+      const badge=make('span',levelOf(tab),'grade');
+      badge.title=lists.marks.some(m=>m.id===tab.id&&m.level)?'我的难度':tab.estimated?'根据曲目和编配信息暂估':'曲库难度';
+      badges.prepend(badge);
+    }
     open.append(art,info,badges);
     const fav=button('',()=>{
       const saved=lists.stars.includes(tab.id);
@@ -306,7 +314,7 @@
       if(view==='recent')render();
     }
     $('#title').textContent=tab.title;
-    $('#byline').textContent=tab.id?[tab.section,tab.category,tab.artist,tab.difficulty,tab.skills,tab.by?'贡献者 · '+tab.by:''].filter(Boolean).join('  /  '):'本地文件 · 仅在此浏览器中读取';
+    $('#byline').textContent=tab.id?[tab.section,tab.category,tab.artist,tab.estimated?'暂估难度 · '+tab.difficulty:tab.difficulty,tab.skills,tab.by?'贡献者 · '+tab.by:''].filter(Boolean).join('  /  '):'本地文件 · 仅在此浏览器中读取';
     details(tab);
     const keys=Object.keys(tab.files);
     $('#modes').replaceChildren(...keys.map(k=>button(formats[k],()=>mode(tab,k),k)));

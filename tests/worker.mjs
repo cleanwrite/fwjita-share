@@ -74,5 +74,14 @@ assert.equal((await api('tabs/'+second.id+'/restore','POST',JSON.stringify({revi
 const pending=(await (await api('tabs-data','GET',undefined,auth)).json()).data.find(t=>t.id===second.id);
 assert.equal(pending.state,'pending');
 assert.equal(pending.trashedFrom,undefined);
+const grade=async(difficulty,revision)=>api('tabs/'+row.id,'PATCH',JSON.stringify({gradeOnly:true,revision,difficulty,estimated:true}),auth);
+assert.equal((await grade('错误',7)).status,400);
+assert.equal((await grade('进阶',7)).status,200);
+assert.equal((await grade('进阶',7)).status,409);
+const rated=(await list())[0];
+assert.equal(rated.estimated,true);
+assert.equal(rated.skills,'横按');
+assert.equal(rated.difficulty,'进阶');
+assert.equal(rated.title,row.title);
 db.close();
 console.log('Workflow PASS: submission, validation, review, permissions, editing, conflict, archive, restore and log');
