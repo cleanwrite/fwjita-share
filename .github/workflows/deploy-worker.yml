@@ -43,10 +43,20 @@ jobs:
             exit 1
           fi
           if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then unset CLOUDFLARE_ACCOUNT_ID; fi
+          # Accept a pasted Bearer header or a raw token with surrounding whitespace.
+          # Wrangler adds its own Authorization header.
+          CLOUDFLARE_API_TOKEN="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '\r\n' | sed -E 's/^[[:space:]]+//;s/[[:space:]]+$//;s/^(Authorization:[[:space:]]*)?Bearer[[:space:]]+//I')"
+          if [[ ! "$CLOUDFLARE_API_TOKEN" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            echo "::error::CF_API_TOKEN must contain only a Cloudflare API token."
+            exit 1
+          fi
+          echo "::add-mask::$CLOUDFLARE_API_TOKEN"
           if ! npx --yes wrangler@4.147.0 deploy > "$RUNNER_TEMP/deploy.log" 2>&1; then
             log="$RUNNER_TEMP/deploy.log"
             cat "$log"
-            if grep -Eqi '10000|10001|9109|authentication error|invalid.*token|not authorized|permission denied|unauthorized' "$log"; then
+            if grep -Eqi '6111|Invalid format for Authorization header' "$log"; then
+              echo "::error::Cloudflare rejected the format of CF_API_TOKEN. Replace it with a valid API token."
+            elif grep -Eqi '10000|10001|9109|authentication error|invalid.*token|not authorized|permission denied|unauthorized' "$log"; then
               echo "::error::Cloudflare authorization failed. Check CF_API_TOKEN and its Worker permissions."
             elif grep -Eqi 'account_id|account id|multiple accounts|account list|memberships' "$log"; then
               echo "::error::Account selection failed. Check CLOUDFLARE_ACCOUNT_ID in Actions secrets."
