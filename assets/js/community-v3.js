@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  let isSubmitting=false,adminAuthed=false;
+  let adminAuthed=false;
   function escapeHtml(value){
     const d=document.createElement('div');
     d.textContent=value;
@@ -11,7 +11,7 @@
   for(const modal of document.querySelectorAll('dialog.community')){
     modal.querySelector('.close-btn').onclick=()=>modal.close();
     modal.onclose=()=>{
-      if(modal.id==='submitModal')closeSubmitModal();
+
       if(modal.id==='adminModal'){
         document.getElementById('adminPassword').value='';
         window._adminTabsData=[];
@@ -19,139 +19,9 @@
       }
     };
   }
-  document.getElementById('submitForm').onsubmit=e=>{e.preventDefault(); submitTab()};
-
-  const API_BASE = window.libraryAPI = location.hostname === 'fwjita.de5.net' ? '' : 'https://fwjita-share.ss20211111705.workers.dev';
-  let request;
-
-  function openSubmitModal() {
-    request?.abort();
-    const submissionRequest = request = new AbortController();
-    const form = document.getElementById('submitForm');
-    const status = document.getElementById('submitStatus');
-    const email = document.getElementById('emailSubmission');
-    form.hidden = email.hidden = true;
-    status.textContent = '正在检查投稿服务…';
-    const timeout = setTimeout(() => submissionRequest.abort(), 9000);
-    var select = document.getElementById('submitCategory');
-    select.innerHTML = '<option value="">加载中...</option>';
-    fetch(API_BASE + '/api/categories', {signal: submissionRequest.signal})
-      .then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      })
-      .then(function (data) {
-        if (request !== submissionRequest) return;
-        if (!data.success || !Array.isArray(data.categories)) throw Error('分类暂不可用');
-        const enabled = data.submissionsEnabled === true;
-        form.hidden = !enabled;
-        email.hidden = enabled;
-        status.textContent = enabled ? '' : '在线投稿暂未开放，欢迎通过邮件投稿。';
-        select.innerHTML = '<option value="">-- 选择分类 --</option>';
-        if (data.success && data.categories) {
-          // 排序：单曲放最后
-          var cats = data.categories.sort(function (a, b) {
-            if (a === '单曲') return 1;
-            if (b === '单曲') return -1;
-            return a.localeCompare(b);
-          });
-          cats.forEach(function (cat) {
-            var opt = document.createElement('option');
-            opt.value = cat;
-            opt.textContent = cat;
-            select.appendChild(opt);
-          });
-        }
-        var newOpt = document.createElement('option');
-        newOpt.value = '__new__';
-        newOpt.textContent = '+ 新建分类';
-        select.appendChild(newOpt);
-      })
-      .catch(function () {
-        if (request !== submissionRequest) return;
-        status.textContent = '暂时无法连接投稿服务，请稍后重试或通过邮件投稿。';
-        email.hidden = false;
-      }).finally(() => clearTimeout(timeout));
-
-    openModal('submitModal', document.activeElement);
-  }
-
-  function handleFileSelect(e) {
-    var tags = document.getElementById('fileTags');
-    tags.innerHTML = '';
-    var files = e.target.files;
-    var totalSize = 0;
-
-    for (var i = 0; i < files.length; i++) {
-      var file = files[i];
-      totalSize += file.size;
-      var ext = '.' + (file.name.split('.').pop() || '').toLowerCase();
-      var type = 'unknown';
-      if (['.gp', '.gp3', '.gp4', '.gp5', '.gp7', '.gp8', '.gpx'].includes(ext)) type = 'GPX';
-      else if (ext === '.pdf') type = 'PDF';
-      else if (['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp'].includes(ext)) type = '图片';
-
-      var tag = document.createElement('span');
-      tag.className = 'file-tag ' + (type === 'unknown' ? 'unsupported' : type.toLowerCase());
-      tag.textContent = file.name + ' (' + type + (file.size > 1024 * 1024 ? ' ' + (file.size / 1024 / 1024).toFixed(1) + 'MB' : '') + ')';
-      tags.appendChild(tag);
-    }
-
-    if (files.length > 0) {
-      var sizeTag = document.createElement('span');
-      sizeTag.className = 'file-tag total';
-      sizeTag.textContent = '总计: ' + (totalSize / 1024 / 1024).toFixed(1) + 'MB / 50MB';
-      sizeTag.style.background = totalSize > 50 * 1024 * 1024 ? 'rgba(248,81,73,0.2)' : '';
-      tags.appendChild(sizeTag);
-    }
-  }
-
-  function closeSubmitModal() {
-    request?.abort();
-    request = null;
-    closeModal('submitModal');
-    document.getElementById('submitForm').reset();
-    document.getElementById('fileTags').innerHTML = '';
-    document.getElementById('submitResult').innerHTML = '';
-    document.getElementById('newCategory').style.display = 'none';
-    isSubmitting = false;
-  }
-
-const el=id=>document.getElementById(id);
+  const API_BASE = window.libraryAPI = location.hostname === 'fwjita.de5.net' ? '' : 'https://fwjita.de5.net';
+  const el=id=>document.getElementById(id);
   const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text||'';return n};
-  async function submitTab(){
-    if(isSubmitting||el('submitForm').hidden)return;
-    const select=el('submitCategory'),files=[...el('submitFiles').files];
-    const category=select.value==='__new__'?el('newCategory').value.trim():select.value;
-    const title=el('submitSongGroup').value.trim(), result=el('submitResult');
-    result.setAttribute('role','status');
-    if(!title||!category||!files.length||!el('submitPassword').value){
-      result.textContent='请填写曲名、分类、投稿密码并选择文件。';return;
-    }
-    if(files.length>16||files.some(f=>!f.size||f.size>10485760)||files.reduce((n,f)=>n+f.size,0)>52428800){
-      result.textContent='请检查文件数量、空文件和大小限制。';return;
-    }
-    const form=new FormData();
-    for(const [k,v] of Object.entries({title,category,section:el('submitSection').value,artist:el('artist').value,
-      contributor:el('submitContributor').value,bilibili:el('submitBilibili').value,password:el('submitPassword').value}))form.set(k,v);
-    files.forEach(f=>form.append('files',f));
-    isSubmitting=true;
-    const btn=el('submitWish');
-    btn.disabled=true;
-    result.textContent='正在上传，请稍候…';
-    try{
-      const r=await fetch(API_BASE+'/api/submit',{method:'POST',body:form});
-      const data=await r.json();
-      result.textContent=data.message||data.error;
-      if(data.success){
-        el('submitForm').reset();
-        el('fileTags').replaceChildren();
-        el('newCategory').style.display='none';
-      }
-    }catch{result.textContent='上传中断，请检查网络，避免重复提交。'}
-    finally{isSubmitting=false;btn.disabled=false}
-  }
-
   let auth=null,records=[],current='pending';
   const pane=el('adminTabContent');
   function openAdminPanel(){
@@ -317,16 +187,9 @@ const el=id=>document.getElementById(id);
 
 
     // 头部按钮
-    document.getElementById('openSubmitBtn').addEventListener('click', openSubmitModal);
+
     document.getElementById('openAdminBtn').addEventListener('click', openAdminPanel);
     document.getElementById('credits-btn').addEventListener('click', showCredits);
-
-    // 提交表单
-    document.getElementById('submitWish').addEventListener('click', submitTab);
-    document.getElementById('submitFiles').addEventListener('change', handleFileSelect);
-    document.getElementById('submitCategory').addEventListener('change', function () {
-      document.getElementById('newCategory').style.display = this.value === '__new__' ? 'block' : 'none';
-    });
 
   document.getElementById('adminLoginBtn').onclick=loginAdmin;
   document.getElementById('adminPassword').onkeydown=e=>{if(e.key==='Enter')loginAdmin()};

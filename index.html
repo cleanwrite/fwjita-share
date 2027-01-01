@@ -8,7 +8,9 @@
 <link rel="icon" href="assets/pick.svg">
 <link rel="stylesheet" href="assets/css/studio.css?v=5">
 <script defer src="assets/js/tabs-data.js"></script>
-<script defer src="assets/js/community-v3.js"></script>
+<link rel="stylesheet" href="assets/css/upload.css?v=1">
+<script defer src="assets/js/community-v3.js?v=6"></script>
+<script defer src="assets/js/upload.js?v=1"></script>
 <script defer src="assets/js/studio.js?v=3"></script>
 <script defer src="assets/js/practice.js?v=5"></script>
 </head>
@@ -95,53 +97,43 @@
   </dialog>
 
   <!-- 提交弹窗 -->
-  <dialog id="submitModal" class="community">
-    <div class="modal-content submit-modal">
-      <button class="close-btn" aria-label="关闭">&times;</button>
-      <h2>提交新谱子</h2>
-      <p>请只提交原创或获授权的曲谱。</p>
-      <p id="submitStatus" role="status">正在检查投稿服务…</p>
-      <div id="emailSubmission" hidden>
-        <p>请附上曲名、分类、署名和曲谱文件或分享链接。请勿发送密码。</p>
-        <a class="download" href="mailto:439109032@qq.com?subject=吉他谱投稿">发邮件给站长 · 439109032@qq.com ↗</a>
-      </div>
-      <form id="submitForm" hidden>
-        <p>审核通过后公开。最多 16 个文件，每个 ≤ 10 MB，合计 ≤ 50 MB。</p>
-        <div class="form-row">
-          <label for="submitSection">曲谱分区</label><select id="submitSection"><option>指弹演奏</option><option>游戏与影视</option><option>单曲</option><option>教学与改编</option><option>其他</option></select></div><div class="form-row"><label for="submitCategory">分类 <span class="required">*</span></label>
-          <select id="submitCategory">
-            <option value="">-- 选择分类 --</option>
-          </select>
-          <input type="text" id="newCategory" placeholder="输入新分类名" style="display:none; margin-top:8px;">
-        </div>
-        <div class="form-row">
-          <label for="submitSongGroup">歌曲名 <span class="required">*</span></label>
-          <input type="text" id="submitSongGroup" placeholder="必填，建议附上版本名">
-        </div>
-        <div class="form-row">
-          <label for="artist">演奏者或编曲者</label><input id="artist" maxlength="60" placeholder="可选"></div><div class="form-row"><label for="submitContributor">贡献者</label>
-          <input type="text" id="submitContributor" placeholder="你的名字（可选）">
-        </div>
-        <div class="form-row">
-          <label for="submitBilibili">B站主页</label>
-          <input type="text" id="submitBilibili" placeholder="https://space.bilibili.com/xxxx（可选）">
-        </div>
-        <div class="form-row">
-          <label for="submitFiles">文件 <span class="required">*</span></label>
-          <input type="file" id="submitFiles" multiple accept=".gp,.gp3,.gp4,.gp5,.gp7,.gp8,.gpx,.pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp">
-          <div id="fileTags" class="file-tags"></div>
-        </div>
-        <div class="form-row">
-          <label for="submitPassword">提交密码 <span class="required">*</span></label>
-          <input type="password" id="submitPassword" placeholder="输入提交密码">
-        </div>
-        <div id="submitResult" class="submit-result"></div>
-        <button type="button" id="submitWish" class="submit-form-btn">提交</button>
-      </form>
-    </div>
-  </dialog>
+  <dialog id="submitModal" class="community" aria-labelledby="submitHeading">
+<div class="modal-content submit-modal">
+<button class="close-btn" aria-label="关闭投稿窗口">×</button>
+<small>SHARE A SCORE</small><h2 id="submitHeading">投稿曲谱</h2>
+<div class="connect"><span id="submitStatus" role="status">连接中…</span><button id="retryApi" type="button">重新连接</button></div>
+<div id="emailSubmission" hidden><p>仍可在这里准备投稿。也可将曲名、署名和文件发送至 <a href="mailto:439109032@qq.com?subject=吉他谱投稿">439109032@qq.com</a>，无需附上密码。</p></div>
+<form id="submitForm" novalidate>
+<ol id="stages"><li>01　添加文件</li><li>02　曲谱信息</li><li>03　确认投稿</li></ol>
+<fieldset id="uploadFields">
+<div class="postStage">
+<label id="dropPad" for="submitFiles">
+<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 31v6q0 4 4 4h26q4 0 4-4v-6M24 31V6m-10 10L24 6l10 10"/></svg>
+<strong>选择文件，或拖放到这里</strong><span>Guitar Pro、PDF 或图片 · 支持分批添加</span>
+<input type="file" id="submitFiles" multiple accept=".gp,.gp3,.gp4,.gp5,.gp7,.gp8,.gpx,.pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp"></label>
+<p>每次最多 16 个文件，单个 ≤ 10 MB，合计 ≤ 50 MB。Guitar Pro 和 PDF 各限一份，图片可调整顺序。</p>
+<div id="fileTags"></div><div id="fileTotal"></div></div>
+<div class="postStage" hidden>
+<div class="form-row"><label for="submitSongGroup">曲名 *</label><input maxlength="100" id="submitSongGroup" placeholder="例如：曲名 · 指弹版"></div>
+<div class="formSplit"><div class="form-row"><label for="submitSection">曲谱分区</label><select id="submitSection"><option>指弹演奏</option><option>游戏与影视</option><option>单曲</option><option>教学与改编</option><option>其他</option></select></div>
+<div class="form-row"><label for="submitCategory">分类 *</label><select id="submitCategory"></select><input aria-label="新分类名称" id="newCategory" placeholder="输入分类名" maxlength="48" hidden></div></div>
+<div class="form-row"><label for="artist">演奏者或编曲者</label><input id="artist" maxlength="60" placeholder="可选"></div>
+<div class="form-row"><label for="submitContributor">贡献者署名</label><input id="submitContributor" maxlength="50" placeholder="留空显示为匿名"></div>
+<div class="form-row"><label for="submitBilibili">B 站主页（选填，审核后公开）</label><input id="submitBilibili" type="url" placeholder="https://space.bilibili.com/数字"></div>
+</div>
+<div class="postStage" hidden><div id="postPreview"></div>
+<div class="form-row"><label for="submitPassword">投稿密码 *</label><input type="password" id="submitPassword" autocomplete="off" placeholder="仅用于验证投稿权限"></div>
+<p>请只投稿原创或获授权的曲谱，审核通过后才会公开。</p></div>
+</fieldset>
+<progress id="uploadProgress" max="100" value="0" hidden aria-label="上传进度"></progress>
+<div id="submitResult" role="status"></div>
+<div class="postFoot"><button type="button" id="discard">清空草稿</button><button type="button" id="postBack">上一步</button><button type="submit" id="submitWish" class="solid">下一步</button></div>
+<p id="draftHint">本标签页暂存文字，不保存密码。刷新后请重新选择文件。</p>
+</form>
+<div id="receipt" hidden><h3>✓ 已送交审核</h3><p></p><button class="solid" id="another">继续投稿</button></div>
+</div></dialog>
 
-  <!-- 管理员面板 -->
+<!-- 管理员面板 -->
   <dialog id="adminModal" class="community">
     <div class="modal-content admin-modal">
       <button class="close-btn" aria-label="关闭">&times;</button>
