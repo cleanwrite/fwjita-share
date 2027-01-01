@@ -17,9 +17,11 @@
 
 GitHub Pages 部署静态站点。Cloudflare Workers Builds 从根目录的 `wrangler.toml` 构建反向代理和投稿管理 API。主分支推送时，GitHub Actions 运行离线测试和构建检查，避免两个流水线同时发布。若要从 Actions 手动发布，需单独配置 `CF_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。也可在仓库根目录登录 Wrangler 后执行 `wrangler deploy`。
 
-在 Cloudflare 的 Worker Secrets 中配置 `GITHUB_TOKEN`（仅本仓库 Contents 读写）、`SUBMIT_PASSWORD` 和独立的 `ADMIN_PASSWORD`。不要将凭据写入源码。未配置投稿时，用户可以通过邮件联系站长。发布后访问 `/api/categories` 检查分类是否正常返回。
+曲库索引保存在 Cloudflare D1（绑定 DB），用 `schema.sql` 初始化。新文件存入 KV_LOCK，投稿不会写进 GitHub。浏览器通过 `/api/library` 同步上架记录。原有静态索引用于首次渲染和网络故障时回退。下架在目录中隐藏记录，原仓库的历史文件不受影响。
 
-自行部署时需替换 Worker 内的 GitHub 仓库地址、KV 绑定和 `assets/js/community-v2.js` 内的 API 地址。测试用例使用模拟数据，在 Node.js 24 或更高版本运行 `node tests/worker.mjs`。
+Worker Secrets 包含 `SUBMIT_PASSWORD`、`ADMIN_PASSWORD` 和独立随机的 `DEVICE_KEY`。管理时需同时提供密码与同值的本地设备文件，凭证不得提交到仓库。每次投稿进入待审核列表。管理员可下载校对、编辑曲名与分区、发布、下架、恢复和查阅日志。未配置投稿时可通过邮件联系站长。
+
+自行部署时需替换 Worker 内的 GitHub 仓库地址、D1 和 KV 绑定、前端 API 地址及域名。测试用例使用内存数据库和模拟文件，在 Node.js 24 或更高版本运行 `node tests/worker.mjs`。
 
 ## 第三方资源
 

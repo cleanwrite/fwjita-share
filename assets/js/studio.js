@@ -33,13 +33,30 @@
       files[k.startsWith('gp')?'gp':k]=v;
     }
     const by=tab.contributor?.name || '';
-    const term=[tab.title,tab.song_group,tab.category,tab.artist,by,Object.keys(tab.files).join(' ')].join(' ').toLowerCase();
+    const term=[tab.title,tab.song_group,tab.category,tab.artist,tab.section,by,Object.keys(tab.files).join(' ')].join(' ').toLowerCase();
     return {...tab,files,term,by};
   }
-  const tabs=typeof tabsData==='undefined'?[]:tabsData.map(prepare);
-  const categories=[...new Set(tabs.map(t=>t.category))].sort((a,b)=>a.localeCompare(b,'zh'));
-  for(const name of categories)$('#category').add(new Option(name,name));
-  $('#stats').textContent=tabs.length+' 份曲谱 · '+categories.length+' 个分类';
+  let tabs=typeof tabsData==='undefined'?[]:tabsData.map(prepare);
+  let section='';
+  function rebuild(){
+    const picker=$('#category');
+    const current=picker.value;
+    const scoped=tabs.filter(t=>!section||t.section===section);
+    const categories=[...new Set(scoped.map(t=>t.category))].sort((a,b)=>a.localeCompare(b,'zh'));
+    picker.replaceChildren(new Option('全部分类',''));
+    for(const name of categories)picker.add(new Option(name,name));
+    if(categories.includes(current))picker.value=current;
+    const names=[...new Set(tabs.map(t=>t.section).filter(Boolean))];
+    $('#sections').replaceChildren(...(names.length?['',...names]:[]).map(name=>{
+      const count=name?tabs.filter(t=>t.section===name).length:tabs.length;
+      const btn=button((name||'全部分区')+'  '+count,()=>{
+        section=name;picker.value='';limit=20;rebuild();render();
+      });
+      btn.setAttribute('aria-pressed',name===section);
+      return btn;
+    }));
+    $('#stats').textContent=tabs.length+' 份曲谱 · '+new Set(tabs.map(t=>t.category)).size+' 个分类';
+  }
   let view='all',format='',limit=20,visible=[];
   const heart='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3.5 12C-2 5 7 0 12 6c5-6 14-1 8.5 6Z"/></svg>';
   function card(tab){
@@ -76,14 +93,14 @@
   function render(){
     const words=$('#q').value.trim().toLowerCase().split(/\s+/);
     const category=$('#category').value;
-    visible=tabs.filter(t=>(view==='all'||lists[view]?.includes(t.id))&&(!format||t.files[format])&&
+    visible=tabs.filter(t=>(!section||t.section===section)&&(view==='all'||lists[view]?.includes(t.id))&&(!format||t.files[format])&&
       (!category||t.category===category)&&words.every(w=>t.term.includes(w)));
     const order=$('#order').value;
     visible.sort((a,b)=>view==='recent'?lists.recent.indexOf(a.id)-lists.recent.indexOf(b.id):
       order==='name'?a.title.localeCompare(b.title,'zh'):order==='old'?a.id-b.id:b.id-a.id);
     $('#order').hidden=view==='recent';
     $('#clear').hidden=view!=='recent'||!lists.recent.length;
-    $('#reset').hidden=!category&&!format&&!words[0];
+    $('#reset').hidden=!section&&!category&&!format&&!words[0];
     $('#shuffle').disabled=!visible.length;
     $('#count').textContent='共 '+visible.length+' 份曲谱';
     $('#more').hidden=visible.length<=limit;
@@ -95,7 +112,8 @@
     all('[data-format]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.format===format));
   }
   function reset(){
-    $('#q').value=$('#category').value=format='';
+    $('#q').value=$('#category').value=format=section='';
+    rebuild();
     limit=20;
     render();
   }
@@ -151,7 +169,7 @@
     viewer.showModal();
     mode(tab,keys.includes(format)?format:keys[0]);
   }
-  const url=p=>p===localURL?p:p.split('/').map(encodeURIComponent).join('/');
+  const url=p=>p===localURL?p:p.startsWith('api/files/')?window.libraryAPI+'/'+p:p.split('/').map(encodeURIComponent).join('/');
   function link(path,label){
     const a=make('a',label,'download');
     a.href=url(path);
@@ -242,5 +260,16 @@
     localURL=URL.createObjectURL(file);
     show({title:file.name,files:ext==='pdf'?{pdf:localURL}:ext.startsWith('gp')?{gp:localURL}:{images:[localURL]}});
   };
-  render();
+  rebuild(); render();
+  if(location.protocol!=='file:')refresh();
+  document.addEventListener('library-refresh',refresh);
+  async function refresh(){
+    try{
+      const response=await fetch(window.libraryAPI+'/api/library');
+      const result=await response.json();
+      if(!Array.isArray(result.data))return;
+      tabs=result.data.map(prepare);window.liveTabs=result.data;
+      rebuild();render();
+    }catch{ /* Static catalog remains available offline. */ }
+  }
 })();

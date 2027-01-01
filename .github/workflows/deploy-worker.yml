@@ -5,6 +5,7 @@ on:
     paths:
       - 'fwjita-worker/**'
       - 'wrangler.toml'
+      - 'schema.sql'
       - 'tests/worker.mjs'
       - '.github/workflows/deploy-worker.yml'
   workflow_dispatch:

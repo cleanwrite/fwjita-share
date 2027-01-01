@@ -6,10 +6,10 @@
 <title>fw 吉他谱 · 在线曲库与练习室</title>
 <meta name="description" content="搜索吉他谱，打开本地 Guitar Pro、PDF 或图片。用节拍器练指法，随时查和弦。">
 <link rel="icon" href="assets/pick.svg">
-<link rel="stylesheet" href="assets/css/studio.css">
+<link rel="stylesheet" href="assets/css/studio.css?v=3">
 <script defer src="assets/js/tabs-data.js"></script>
-<script defer src="assets/js/community-v2.js"></script>
-<script defer src="assets/js/studio.js"></script>
+<script defer src="assets/js/community-v3.js"></script>
+<script defer src="assets/js/studio.js?v=3"></script>
 <script defer src="assets/js/practice.js"></script>
 </head>
 <body>
@@ -40,6 +40,7 @@
 <select id="category" aria-label="分类"><option value="">全部分类</option></select>
 <select id="order" aria-label="排序"><option value="new">最新收录</option><option value="name">曲名排序</option><option value="old">最早收录</option></select>
 </div>
+<div id="sections" aria-label="分区"></div>
 <div class="status"><span id="count" role="status"></span><button hidden id="reset">清空筛选 ×</button><button id="clear" hidden>清空最近记录</button></div>
 <section id="list" aria-label="吉他谱列表"></section>
 <button class="solid" id="more">加载更多 ↓</button>
@@ -96,9 +97,9 @@
         <a class="download" href="mailto:439109032@qq.com?subject=吉他谱投稿">发邮件给站长 · 439109032@qq.com ↗</a>
       </div>
       <form id="submitForm" hidden>
-        <p>单个文件 ≤ 10 MB，合计 ≤ 50 MB。</p>
+        <p>审核通过后公开。最多 16 个文件，每个 ≤ 10 MB，合计 ≤ 50 MB。</p>
         <div class="form-row">
-          <label for="submitCategory">大分类 <span class="required">*</span></label>
+          <label for="submitSection">曲谱分区</label><select id="submitSection"><option>指弹演奏</option><option>游戏与影视</option><option>单曲</option><option>教学与改编</option><option>其他</option></select></div><div class="form-row"><label for="submitCategory">分类 <span class="required">*</span></label>
           <select id="submitCategory">
             <option value="">-- 选择分类 --</option>
           </select>
@@ -106,10 +107,10 @@
         </div>
         <div class="form-row">
           <label for="submitSongGroup">歌曲名 <span class="required">*</span></label>
-          <input type="text" id="submitSongGroup" placeholder="歌曲名称（也是文件夹名）">
+          <input type="text" id="submitSongGroup" placeholder="必填，建议附上版本名">
         </div>
         <div class="form-row">
-          <label for="submitContributor">贡献者</label>
+          <label for="artist">演奏者或编曲者</label><input id="artist" maxlength="60" placeholder="可选"></div><div class="form-row"><label for="submitContributor">贡献者</label>
           <input type="text" id="submitContributor" placeholder="你的名字（可选）">
         </div>
         <div class="form-row">
@@ -136,16 +137,16 @@
     <div class="modal-content admin-modal">
       <button class="close-btn" aria-label="关闭">&times;</button>
       <h2>管理面板</h2>
-      <div class="admin-auth">
+      <p>管理需要授权设备。首次登录请选择本机的 admin-device.key 文件。</p><div class="admin-auth">
         <input type="password" id="adminPassword" placeholder="输入管理密码">
-        <button id="adminLoginBtn" class="admin-login-btn">登录</button>
+        <input type="file" id="adminDevice" accept=".key" aria-label="管理设备凭证"><button id="adminLoginBtn" class="admin-login-btn">登录</button>
       </div>
       <div id="adminContent" style="display:none;">
-        <div class="admin-tabs">
-          <button class="admin-tab active" data-tab="tabs">谱子列表</button>
-          <button class="admin-tab" data-tab="logs">操作日志</button>
+        <div class="admin-tabs"><button class="admin-tab" data-tab="pending">待审核</button>
+          <button class="admin-tab active" data-tab="tabs">已发布</button>
+          <button class="admin-tab" data-tab="archived">已下架</button><button class="admin-tab" data-tab="logs">操作日志</button>
         </div>
-        <div id="adminTabContent"></div>
+        <input type="search" id="adminSearch" placeholder="搜索曲名、演奏者、分区或分类"><div id="adminTabContent"></div>
       </div>
     </div>
   </dialog>
@@ -154,6 +155,6 @@
 <footer class="wrap">
 <div><button id="credits-btn">贡献者</button><a href="https://fwblog.de5.net/">fw 的博客 ↗</a><a href="https://minimal-mistakes.ss20211111705.workers.dev/">博客备用</a><a href="https://github.com/cleanwrite/fwjita-share">GitHub ↗</a>
 <button id="openAdminBtn">管理</button></div>
-<div><a href="https://wwatq.lanzn.com/b00v0d8wef">蓝奏云 · ac6x</a><a href="https://pan.quark.cn/s/0570ac921bc7?pwd=b3jG">夸克网盘 · b3jG</a></div>
+
 <p>仅供学习交流。请只投稿自己拥有或已获授权的作品。<a href="mailto:439109032@qq.com">版权与下架联系</a> · 读谱由 alphaTab 提供</p></footer>
 </body></html>

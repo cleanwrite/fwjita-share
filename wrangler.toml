@@ -13,3 +13,8 @@ id = "105d453a7ce347968875f044486a9bfd"
 # SUBMIT_PASSWORD  - 提交密码
 # ADMIN_PASSWORD   - 管理密码（可选，默认同 SUBMIT_PASSWORD）
 # GITHUB_TOKEN     - GitHub Personal Access Token (repo scope)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fw-tabs-index"
+database_id = "74fff9a2-7aa8-44d6-b610-86d9d978cbfa"

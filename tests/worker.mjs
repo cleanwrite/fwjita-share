@@ -1,43 +1,53 @@
 import worker from '../fwjita-worker/worker.js';
 import assert from 'node:assert/strict';
-const env={GITHUB_TOKEN:'test-only',ADMIN_PASSWORD:'admin-test',SUBMIT_PASSWORD:'submit-test'};
-let index=[],files=new Map(),conflict=false;
-globalThis.fetch=async(url,{method='GET',body,headers})=>{
-  const path=decodeURIComponent(url.split('/contents/')[1]);
-  const data=body&&JSON.parse(body);
-  if(path==='assets/js/tabs-data.js'){
-    if(method==='GET')return Response.json({sha:'1',content:Buffer.from('const tabsData = '+JSON.stringify(index)+';').toString('base64')});
-    assert.equal(data.sha,'1');
-    if(conflict)return new Response(null,{status:409});
-    index=JSON.parse(Buffer.from(data.content,'base64').toString().match(/\[.*\]/s)[0]);
-    return Response.json({});
-  }
-  if(method==='PUT'){files.set(path,data.content);return Response.json({})}
-  if(method==='DELETE'){files.delete(path);return Response.json({})}
-  if(files.has(path))return Response.json({sha:'2'});
-  return new Response(null,{status:404})
-}
-const api=(path,method='GET',payload,token='admin-test')=>worker.fetch(new Request('https://unit.test/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(payload)}),env);
-const sample={password:'submit-test',category:'测试',songGroup:'文件 #1',files:[{name:'empty.gp5',base64:'YWJj'},{name:'demo.jpg',base64:'YWJj'}]};
-const categoriesRequest = new Request('https://unit.test/api/categories');
-assert.equal((await (await worker.fetch(categoriesRequest, {})).json()).submissionsEnabled,false);
-assert.equal((await (await api('categories')).json()).submissionsEnabled,true);
-assert.equal((await worker.fetch(new Request('https://unit.test/api/submit',{method:'POST'}),{})).status,503);
-assert.equal((await api('tabs-data','GET',undefined,'submit-test')).status,403);
-assert.equal((await api('submit','POST',{...sample,files:[...sample.files,sample.files[0]]})).status,400);
-assert.equal(files.size,0);
-const res=await api('submit','POST',sample);
-assert.equal(res.status,200);
-assert.equal(index.length,1);
-assert(index[0].files.gp5);
-assert.equal(files.size,2);
-assert.deepEqual((await (await api('categories')).json()).categories,['测试']);
-const url='tabs/'+index[0].id;
-conflict=true;
-assert.equal((await api(url,'DELETE')).status,409);
-assert.equal(files.size,2);
-conflict=false;
-assert.equal((await api(url,'DELETE')).status,200);
-assert.equal(files.size,0);
-assert.equal(index.length,0);
-console.log('Worker tests PASS')
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
+const db=new DatabaseSync(':memory:');
+db.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
+const files=new Map();
+const env={
+  DB:{prepare(sql){
+    const s=db.prepare(sql);
+    let args=[];
+    return {bind(...a){args=a;return this},
+      all:()=>({results:s.all(...args)}),first:()=>s.get(...args),
+      run:()=>({meta:s.run(...args)})};
+  }},
+  KV_LOCK:{put:async(k,v)=>files.set(k,v),get:async k=>files.get(k),delete:async k=>files.delete(k)},
+  SUBMIT_PASSWORD:randomUUID(),DEVICE_KEY:randomUUID()
+};
+env.ADMIN_PASSWORD=env.SUBMIT_PASSWORD;
+const auth={Authorization:'Bearer '+env.ADMIN_PASSWORD,'X-Device':env.DEVICE_KEY};
+const api=(p,method='GET',body=undefined,headers={})=>worker.fetch(new Request('https://test.invalid/api/'+p,{method,body,headers}),env);
+const form=new FormData();
+form.append('title','无声测试');form.append('category','练习');form.append('section','单曲');
+form.append('password',env.SUBMIT_PASSWORD);
+form.append('files',new File(['%PDF-1.7\n%%EOF'],'sample.pdf'));
+assert.equal((await api('tabs-data','GET',undefined,{Authorization:auth.Authorization})).status,403);
+assert.equal((await api('submit','POST',form)).status,201);
+assert.equal(files.size,1);
+const bad=new FormData();
+for(const [k,v] of form)bad.set(k,v);
+bad.set('files',new File(['wrong'],'wrong.png'));
+assert.equal((await api('submit','POST',bad)).status,400);
+const list=async()=> (await (await api('library')).json()).data;
+assert.equal((await list()).length,0);
+const [row]=(await (await api('tabs-data','GET',undefined,auth)).json()).data;
+assert.equal(row.state,'pending');
+const file=row.files.pdf.slice(4);
+assert.equal((await api(file)).status,404);
+assert.equal((await api(file,'GET',undefined,auth)).status,200);
+const change=(state,revision)=>api('tabs/'+row.id,'PATCH',JSON.stringify({...row,title:'校对',state,revision}),auth);
+assert.equal((await change('live',1)).status,200);
+assert.equal((await change('archived',1)).status,409);
+assert.equal((await list())[0].title,'校对');
+assert.equal((await api(file)).status,200);
+assert.equal((await change('archived',2)).status,200);
+assert.equal((await api(file)).status,404);
+assert.equal((await change('live',3)).status,200);
+assert.deepEqual((await (await api('categories')).json()).categories,['练习']);
+const logs=await (await api('admin/logs','GET',undefined,auth)).json();
+assert.equal(logs.logs.length,4);
+db.close();
+console.log('Workflow PASS: submission, validation, review, permissions, editing, conflict, archive, restore and log');
