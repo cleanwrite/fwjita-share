@@ -31,7 +31,7 @@
   }
   function closeAdminPanel(){
     auth=null;records=[];pane.replaceChildren();
-    el('adminSearch').value=el('adminDevice').value='';
+    el('adminSearch').value='';
     el('adminContent').style.display='none';
   }
   async function api(path,options={}){
@@ -41,9 +41,9 @@
     return d;
   }
   async function loginAdmin(){
-    const device=el('adminDevice').files[0];
-    if(!device||device.size>256)return alert('请选择本机的 admin-device.key 文件。');
-    auth={Authorization:'Bearer '+el('adminPassword').value,'X-Device':(await device.text()).trim()};
+    const input=el('adminPassword');
+    if(!input.value){input.focus();return}
+    auth={Authorization:'Bearer '+input.value};
     el('adminPassword').value='';
     try{
       const result=await api('tabs-data');

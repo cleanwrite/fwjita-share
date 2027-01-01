@@ -5,11 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>fw 吉他谱 · 在线曲库与练习室</title>
 <meta name="description" content="搜索吉他谱，打开本地 Guitar Pro、PDF 或图片。84 组指法跟练，独立节拍器、在线调音、指板音阶和和弦移调。">
+<script>
+(() => {
+  const key='fw-theme-v1', root=document.documentElement;
+  const media=matchMedia('(prefers-color-scheme: dark)');
+  let mode='system';
+  try{mode=localStorage.getItem(key)||'system'}catch{}
+  const themeNames={system:'跟随系统',light:'明亮',dark:'黑暗'};
+  function render(){
+    if(!Object.hasOwn(themeNames,mode))mode='system';
+    root.dataset.theme=mode==='system'?(media.matches?'dark':'light'):mode;
+    const select=document.getElementById('themeMode');
+    if(select){
+      select.value=mode;
+      select.title='外观 · '+themeNames[mode];
+      const label=document.getElementById('themeSymbol');
+      if(label)label.textContent={system:'◐',light:'☀',dark:'☾'}[mode];
+    }
+  }
+  render();
+  if(media.addEventListener)media.addEventListener('change',render);
+  else media.addListener(render);
+  window.addEventListener('storage',e=>{if(e.key===key||e.key===null){mode=e.newValue||'system';render()}});
+  document.addEventListener('DOMContentLoaded',()=>{
+    render();
+    const select=document.getElementById('themeMode');
+    if(select)select.onchange=()=>{
+      mode=select.value;render();
+      try{localStorage.setItem(key,mode)}catch{}
+    };
+  });
+})();
+
+</script>
 <link rel="icon" href="assets/pick.svg">
 <link rel="stylesheet" href="assets/css/studio.css?v=5">
 <script defer src="assets/js/tabs-data.js"></script>
 <link rel="stylesheet" href="assets/css/upload.css?v=1">
-<script defer src="assets/js/community-v3.js?v=6"></script>
+<script defer src="assets/js/community-v3.js?v=9"></script>
 <script defer src="assets/js/upload.js?v=2"></script>
 <script defer src="assets/js/studio.js?v=8"></script>
 <link rel="stylesheet" href="assets/css/lab.css?v=7">
@@ -18,6 +51,7 @@
 <script defer src="assets/js/practice.js?v=8"></script>
 <link rel="stylesheet" href="assets/css/device.css?v=1">
 <script defer src="assets/js/device.js?v=1"></script>
+<link rel="stylesheet" href="assets/css/dark.css?v=1">
 </head>
 <body>
 <header class="wrap">
@@ -188,9 +222,9 @@
     <div class="modal-content admin-modal">
       <button class="close-btn" aria-label="关闭">&times;</button>
       <h2>管理面板</h2>
-      <p>登录管理后台时，请选择本机的 admin-device.key 文件。</p><div class="admin-auth">
+      <div class="admin-auth">
         <input type="password" id="adminPassword" placeholder="输入管理密码">
-        <input type="file" id="adminDevice" accept=".key" aria-label="管理设备凭证"><button id="adminLoginBtn" class="admin-login-btn">登录</button>
+        <button id="adminLoginBtn" class="admin-login-btn">登录</button>
       </div>
       <div id="adminContent" style="display:none;">
         <div class="admin-tabs"><button class="admin-tab" data-tab="pending">待审核</button>
@@ -219,6 +253,7 @@
 </dialog>
 
 <footer class="wrap">
+<label class="appearance">外观 <select id="themeMode" aria-label="外观模式"><option value="system">跟随系统</option><option value="light">明亮</option><option value="dark">黑暗</option></select></label>
 <div><button id="credits-btn">贡献者</button><a href="https://fwblog.de5.net/">fw 的博客 ↗</a><a href="https://minimal-mistakes.ss20211111705.workers.dev/">博客备用</a><a href="https://github.com/cleanwrite/fwjita-share">GitHub ↗</a>
 <button id="dataFooter" data-open-storage>本机数据</button><button id="openAdminBtn">管理</button></div>
 

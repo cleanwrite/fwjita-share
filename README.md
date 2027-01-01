@@ -19,7 +19,7 @@ GitHub Pages 部署静态站点。Cloudflare Workers Builds 从根目录的 `wra
 
 曲库索引保存在 Cloudflare D1（绑定 DB），用 `schema.sql` 初始化。新文件存入 KV_LOCK，投稿不会写进 GitHub。浏览器通过 `/api/library` 同步上架记录。原有静态索引用于首次渲染和网络故障时回退。下架在目录中隐藏记录，原仓库的历史文件不受影响。
 
-Worker Secrets 包含 `SUBMIT_PASSWORD`、`ADMIN_PASSWORD` 和独立随机的 `DEVICE_KEY`。管理时需同时提供密码与同值的本地设备文件，凭证不得提交到仓库。每次投稿进入待审核列表。管理员可下载校对、编辑曲名与分区、发布、下架、恢复和查阅日志。未配置投稿时可通过邮件联系站长。
+Worker Secrets 包含 `SUBMIT_PASSWORD`、`ADMIN_PASSWORD`。管理只验证管理密码，建议与投稿密码分开设置。请勿将密码提交到仓库。每次投稿进入待审核列表。管理员可下载校对、编辑曲名与分区、发布、下架、恢复和查阅日志。未配置投稿时可通过邮件联系站长。
 
 自行部署时需替换 Worker 内的 GitHub 仓库地址、D1 和 KV 绑定、前端 API 地址及域名。测试用例使用内存数据库和模拟文件，在 Node.js 24 或更高版本运行 `node tests/worker.mjs`。
 

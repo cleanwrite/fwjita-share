@@ -1,0 +1,34 @@
+footer .appearance{display:flex;align-items:center;gap:8px}
+.appearance select{font-size:13px;padding:6px 9px}
+:root[data-theme=dark]{color-scheme:dark;--bg:#171915;--ink:#f6f2e7;--muted:#c0bcae;--line:#43453e;--red:#ffac85;--panel:#232620;--control:#30342d;--warm:#ffc353}
+[data-theme=dark] :is(.song,dialog,.tools section){background:var(--panel)}
+[data-theme=dark] :is(.solid,.submit-form-btn,.admin-login-btn){background:var(--warm);color:#251e0c}
+[data-theme=dark] :is(.solid,.submit-form-btn,.admin-login-btn):hover{background:#ffda88;color:#191812}
+[data-theme=dark] :is(.practice-top,.hero,.hero button){color:#291b0d}
+[data-theme=dark] .hero .search{background:#22241fee;color:#f7f2e8}
+[data-theme=dark] .search input::placeholder{color:#c8c5bc}
+[data-theme=dark] kbd{color:#dedaca;border-color:#7d7b70}
+[data-theme=dark] :is(select,.community input,.community select,.tools select,.tools input:not([type=checkbox],[type=range]),.exit,.close-btn,.player,.admin-tag,.filters button,.admin-tab,.storageLink){background:var(--control);border-color:var(--line);color:var(--ink)}
+[data-theme=dark] :is(.tools p,.lab details,.settingGrid label,#finished,#draftHint,#fileTotal,#discard,#stages,.connect){color:var(--muted)}
+[data-theme=dark] :is(.tools small,#submitModal small,#deviceData small,#fingers,#deviceData #dataMessage,#deviceData #removeData){color:var(--red)}
+[data-theme=dark] :is(#sections button,#modes button,#chords button,#areas button,#presets button,#roll button,#beats button,#next,#clockEnd,#strings button:nth-child(even),#deviceCounts div,#deviceData button:not(.solid),#postPreview,#receipt,#fileTags b,.status #dataBtn,.lab .quiet,.shelf .spread button,.tools .row button:not(.solid)){background:var(--control);color:var(--ink)}
+[data-theme=dark] #areas{background:#252720}
+[data-theme=dark] :is(#areas,#sections,#modes,#chords,#exList,#roll,.filters,.tools) button[aria-pressed=true],[data-theme=dark] .admin-tab.active,[data-theme=dark] #favOnly[aria-pressed=true]{background:var(--warm);color:#261c0c}
+[data-theme=dark] #exList button[aria-pressed=true] em{color:#553308}
+[data-theme=dark] #areas button[aria-pressed=true]{background:#ffc353;color:#261c0c}
+[data-theme=dark] .tools button:not(.solid,[aria-pressed=true]):hover{background:#474b40;color:#fff3d3}
+[data-theme=dark] .tools #pulseFace :is(button,input){background:none;color:#fff}
+[data-theme=dark] #beats button[data-weight="2"]{background:#644b22;color:#ffdf96}
+[data-theme=dark] #beats button[data-weight="0"]{background:none;border-color:#867e6e;color:#bdb8ac}
+[data-theme=dark] #beats button.lit{background:var(--warm);color:#251b09}
+[data-theme=dark] #board button:not(.root){background:linear-gradient(#35342b 48%,#6d6754 48% 52%,#35342b 52%)}
+[data-theme=dark] #board .root{color:#211e18}
+[data-theme=dark] #board .off:is(:hover,:focus){color:#fff}
+[data-theme=dark] #dropPad{background:#393121;color:#ffce76;border-color:#947742}
+[data-theme=dark] #dropPad :is(svg,span){color:#e8c78d}
+[data-theme=dark] #dropPad:is(:hover,.drag){background:#4a402c}
+[data-theme=dark] #stages .current{color:var(--warm)}
+[data-theme=dark] #stages li:not(.current){border-color:var(--line)}
+[data-theme=dark] .heart{color:#ccc6ba}
+[data-theme=dark] #preview .at-surface{background:white;color:#21221d}
+[data-theme=dark] :focus-visible{outline-color:var(--warm)}

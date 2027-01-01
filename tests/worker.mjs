@@ -15,16 +15,17 @@ const env={
       run:()=>({meta:s.run(...args)})};
   }},
   KV_LOCK:{put:async(k,v)=>files.set(k,v),get:async k=>files.get(k),delete:async k=>files.delete(k)},
-  SUBMIT_PASSWORD:randomUUID(),DEVICE_KEY:randomUUID()
+  SUBMIT_PASSWORD:randomUUID()
 };
-env.ADMIN_PASSWORD=env.SUBMIT_PASSWORD;
-const auth={Authorization:'Bearer '+env.ADMIN_PASSWORD,'X-Device':env.DEVICE_KEY};
+env.ADMIN_PASSWORD=randomUUID();
+const auth={Authorization:'Bearer '+env.ADMIN_PASSWORD};
 const api=(p,method='GET',body=undefined,headers={})=>worker.fetch(new Request('https://test.invalid/api/'+p,{method,body,headers}),env);
 const form=new FormData();
 form.append('title','无声测试');form.append('category','练习');form.append('section','单曲');
 form.append('password',env.SUBMIT_PASSWORD);
 form.append('files',new File(['%PDF-1.7\n%%EOF'],'sample.pdf'));
-assert.equal((await api('tabs-data','GET',undefined,{Authorization:auth.Authorization})).status,403);
+assert.equal((await api('tabs-data','GET',undefined,{})).status,403);
+assert.equal((await api('tabs-data','GET',undefined,auth)).status,200);
 assert.equal((await api('submit','POST',form)).status,201);
 assert.equal(files.size,1);
 const bad=new FormData();

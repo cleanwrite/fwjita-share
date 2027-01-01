@@ -6,7 +6,7 @@ const MIME = {
 };
 const cors = {
   'Access-Control-Allow-Origin':'*',
-  'Access-Control-Allow-Headers':'Content-Type, Authorization, X-Device',
+  'Access-Control-Allow-Headers':'Content-Type, Authorization',
   'Access-Control-Allow-Methods':'GET, HEAD, POST, PATCH, OPTIONS'
 };
 function json(data,status=200){
@@ -14,8 +14,7 @@ function json(data,status=200){
 }
 function fail(error,status=400){return json({success:false,error},status)}
 function admin(req,env){
-  return Boolean(env.DEVICE_KEY && env.ADMIN_PASSWORD &&
-    req.headers.get('X-Device')===env.DEVICE_KEY &&
+  return Boolean(env.ADMIN_PASSWORD &&
     req.headers.get('Authorization')==='Bearer '+env.ADMIN_PASSWORD);
 }
 function fields(input){
@@ -104,13 +103,13 @@ async function update(req,env,id){
 async function api(req,env,path){
   if(path==='/api/categories'&&req.method==='GET'){
     const {results}=await env.DB.prepare("SELECT DISTINCT json_extract(data,'$.category') AS name FROM library WHERE state='live' ORDER BY name").all();
-    return json({success:true,categories:results.map(r=>r.name),sections:SECTIONS,submissionsEnabled:Boolean(env.SUBMIT_PASSWORD&&env.KV_LOCK&&env.ADMIN_PASSWORD&&env.DEVICE_KEY)});
+    return json({success:true,categories:results.map(r=>r.name),sections:SECTIONS,submissionsEnabled:Boolean(env.SUBMIT_PASSWORD&&env.KV_LOCK&&env.ADMIN_PASSWORD)});
   }
   if(path==='/api/library'&&req.method==='GET')return json({success:true,data:await list(env)});
   if(path==='/api/submit'&&req.method==='POST')return submit(req,env);
   const file=path.match(/^\/api\/files\/(\d+)\/\d+\.([a-z0-9]+)$/);
   if(file&&['GET','HEAD'].includes(req.method))return fileResponse(req,env,path.slice(1),Number(file[1]),file[2]);
-  if(!admin(req,env))return fail('请检查管理密码和设备凭证',403);
+  if(!admin(req,env))return fail('管理密码不正确',403);
   if(path==='/api/tabs-data'&&req.method==='GET')return json({success:true,data:await list(env,true)});
   const tab=path.match(/^\/api\/tabs\/(\d+)$/);
   if(tab&&req.method==='PATCH')return update(req,env,Number(tab[1]));
