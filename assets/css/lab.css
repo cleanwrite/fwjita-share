@@ -1,0 +1,68 @@
+#practice .practice-top{padding:18px 4%;background-position:50% 48%}#practice .practice-top h1{font-size:34px;margin-top:2px}#practice .practice-top p{display:none}
+#areas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:#eeece4;border-radius:14px;padding:5px;margin-top:15px}#areas button{padding:10px 3px;background:transparent;color:#524e45}#areas button:hover{background:#fff9e9}#areas [aria-pressed=true],#areas [aria-pressed=true]:hover{background:#292922;color:white;box-shadow:0 2px 4px #2e27192b}
+.lab{margin-top:16px;gap:16px}.lab section{padding:23px}.lab h2{margin:4px 0 14px;font-weight:800;letter-spacing:-.025em}.lab h3{font-size:17px;margin:21px 0 12px}.lab .spread,.lab .configs{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}.lab .configs{justify-content:flex-start;gap:9px 16px}.lab .configs label{white-space:nowrap;font-size:14px}
+.lab .quiet,#next,#presets button,.shelf .spread button{background:#f5f3ec;font-size:14px}#next{margin-left:5px}#pickDrill,#backDrill{display:none}
+.lab .solid,#tick{background:#ffbf30;color:#231e11;min-width:135px}.lab .solid:hover,#tick:hover{background:#ffd674}
+.lab input[type=checkbox]{width:17px;height:17px;margin:0 4px 2px 0}.lab select{font-size:14px}.lab input[type=range]{height:26px;min-width:0}
+#fingerLab{grid-template-columns:minmax(288px,30%) minmax(0,1fr)}#fingerLab .shelf{padding:20px 16px}
+#finished{font-size:12px;color:#776f63}#families{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+#families button,#presets button{min-height:34px;border:1px solid var(--line);padding:5px 10px;font-size:13px}#families [aria-pressed=true],#favOnly[aria-pressed=true]{border-color:#f7bd47;background:#ffe6a6;color:#5e3407}
+.shelf .spread select{max-width:44%}#exList{position:relative;margin:15px -4px 0;padding:0 4px;max-height:425px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#exList button{width:100%;display:flex;align-items:center;gap:5px;justify-content:space-between;min-height:47px;text-align:left;font-size:14px}
+#exList em{font-style:normal;font-weight:400;font-size:12px;flex:none;color:var(--muted)}#exList [aria-pressed=true] em{color:#ffda8c}
+#saveDrill{font-size:19px;padding:3px 11px;vertical-align:middle;margin-right:5px}#saveDrill[aria-pressed=true]{color:#ffcf5e}
+#fingerLab .trainer h2{margin:0;font-size:25px}#focusTip{margin:4px 0 14px}
+.neck{padding:15px 20px;border-radius:14px;color:#f7f1e1;background:radial-gradient(ellipse at top right,#434537,transparent 75%),#22241f}
+#cue{font-size:18px;color:#ffcc60;letter-spacing:.02em}#lap,#legend,#step{font-size:13px;color:#d4d1c4;font-variant-numeric:tabular-nums}
+#liveNeck{position:relative;height:212px;margin:4px 11px 10px 23px}
+#frets{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:12px;color:#cdc4ad}
+#frets b{position:absolute;left:-22px;right:0;top:25%;transform:translateY(-50%);text-align:left;font-size:12px;line-height:1}
+#frets b:after{content:'';position:absolute;left:22px;right:0;top:50%;height:var(--weight);background:linear-gradient(#fffef1aa,#fffef144)}
+#frets b:nth-of-type(2){top:38.5%}#frets b:nth-of-type(3){top:52%}#frets b:nth-of-type(4){top:65.5%}#frets b:nth-of-type(5){top:79%}#frets b:nth-of-type(6){top:92.5%}
+#frets i{position:absolute;top:18%;bottom:1%;width:20%;left:20%;border-right:2px solid #efdfb63b;pointer-events:none}
+#frets i:first-of-type{border-left:5px solid #f8e7bbaf}#frets i:nth-of-type(2){left:40%}#frets i:nth-of-type(3){left:60%}#frets i:nth-of-type(4){left:80%}
+#dot,#shadow{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;height:28px;width:28px;font:700 15px system-ui}
+#dot{background:#ffc349;color:#24231f;box-shadow:0 0 0 5px #ffca5126,0 2px 10px #18150d55}#shadow{border:1.6px dashed #ffdc90;background:#30332c;color:#ffdc90}
+#roll{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:12px 0}
+#roll button{padding:6px 0;background:#f5f4ee;min-width:0;font-size:12px}
+#roll button[aria-pressed=true]{background:#ffbe30;color:#282018}#roll b{display:block;font-size:17px}
+.transport{margin-bottom:14px}#drillRange{flex:1;min-width:80px}#drillBpm{width:76px;text-align:center}#rewind{font-size:21px;padding:3px 11px}
+.lab details{margin-top:12px;color:#635e56;font-size:14px}.lab summary{cursor:pointer}.lab details .configs{margin-top:10px}#exMsg{color:var(--red);font-size:14px}
+#pulseFace{background:#252721;color:white;padding:12px 20px 20px;border-radius:16px;text-align:center}
+#pulseFace svg{width:min(95%,270px);height:120px;display:block;margin:auto}#pendulum{transform-origin:150px 136px;transition:transform .6s ease-in-out}
+#pulseFace .tempo{margin:2px auto;max-width:340px}#pulseFace button{color:#ffcf71;font-size:28px;width:46px;padding:0;background:#ffffff12;border-radius:50%}
+#pulseFace button:hover{background:#ffffff25}#pulseFace label{font:700 14px system-ui;color:#ffd06a}
+#pulseFace #bpm{background:none;border:none;color:white;font:bold 54px/1.2 system-ui;letter-spacing:-.05em;width:3.2ch;appearance:textfield;text-align:center;padding:0}
+#bpm::-webkit-inner-spin-button,#bpm::-webkit-outer-spin-button{appearance:none}
+#pulseFace #speed{accent-color:#ffc844;margin:12px 0}#bars{font-variant-numeric:tabular-nums;color:#f5edcc;font-size:14px}
+#pulseFace.silent{background:#584033}#presets{gap:5px;margin:14px 0}#presets button{flex:1;padding:4px}
+#beats{display:grid;grid-template-columns:repeat(var(--beats),1fr);gap:6px}
+#beats button{background:#f4f2e9;padding:7px 1px;border:1px solid transparent}#beats button[data-weight="2"]{background:#ffe6aa}#beats button[data-weight="0"]{color:#777268;border:1px dashed #a9a499;background:white}
+#beats button.lit{background:#26271f;color:#fff6df;box-shadow:inset 0 -4px #ffb32a}#beats b{display:block;font-size:20px}#beats span{font-size:12px}
+.settingGrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.settingGrid label{color:#685f53;font-size:14px}.settingGrid select,.settingGrid input{color:var(--ink);display:block;width:100%;margin-top:5px}
+#ladder{grid-template-columns:repeat(3,1fr);gap:8px}.dim{opacity:.6}#vol{margin-top:12px}
+@media(max-width:1030px){.lab section{padding:17px}#firstFretLabel{font-size:13px}.lab .configs{gap:8px}.lab .configs label{font-size:13px}}
+@media(max-width:840px){
+#fingerLab{grid-template-columns:100%}#fingerLab:not(.browsing) .shelf,#fingerLab.browsing .trainer{display:none}
+#pickDrill,#backDrill{display:inline-block}#areas{grid-template-columns:repeat(3,1fr);margin-top:10px}#areas button{font-size:14px;padding:7px 0;min-height:37px}
+#practice .practice-top{padding:9px 5%;border-radius:12px}#practice .practice-top small{font-size:10px}#practice .practice-top h1{font-size:24px}
+.lab{margin-top:10px}#exList{max-height:54dvh}.lab section{padding:15px}.lab .configs label{font-size:14px}
+}
+@media(max-width:550px){
+#practice .practice-top{display:none}#areas{margin-top:0}.lab section{padding:13px}.lab small{font-size:11px;letter-spacing:.5px}
+#fingerLab .trainer h2{font-size:21px;margin-top:6px}#focusTip{font-size:13px;margin-bottom:9px}
+#liveNeck{height:188px;margin-left:18px;margin-right:1px}.neck{padding:11px 12px}
+#cue{font-size:14px}#legend,#step,#lap{font-size:11px}#dot,#shadow{height:24px;width:24px;font-size:13px}
+#roll{gap:3px;margin:8px 0}#roll button{padding:4px 0;font-size:11px;border-radius:7px}
+#roll b{font-size:15px}#drillRange{flex-basis:100%}.transport{margin-bottom:6px}#drillBpm{width:58px;padding:8px 2px}#run{min-width:0;padding-inline:11px}#firstFretLabel select,.lab select{padding:9px 6px}
+#next,#pickDrill,#saveDrill,#oneStep,#rewind{padding-inline:7px;font-size:13px}#saveDrill{font-size:16px}
+.lab .spread{gap:5px}.lab .configs{gap:7px 12px}#pulseFace svg{height:95px}#pulseFace #bpm{font-size:44px}#beats button{padding:4px 0}
+#ladder label{font-size:12px}.lab input[type=number]{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+#dot,#shadow{transition:left .13s cubic-bezier(.18,.8,.4,1),top .13s ease-out}
+.tools:not([hidden]),.browsing .shelf,#fingerLab:not(.browsing) .trainer{animation:enterPane .23s ease-out}
+#beats button.lit{animation:hit .16s ease-out}#roll button[aria-pressed=true]{animation:hit .2s ease-out}
+@keyframes hit{0%{transform:translateY(2px)}50%{transform:translateY(-3px)}100%{transform:none}}
+}
+@media(prefers-reduced-motion:reduce){#practice *{animation:none!important;transition:none!important}#pendulum{transform:none!important}}

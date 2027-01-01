@@ -26,25 +26,13 @@
     $('#chords').append(b);
   }
   $('#chords button').click();
-  function permutations(digits){
-    return digits.length===1?[digits]:[...digits].flatMap(d=>permutations(digits.replace(d,'')).map(t=>d+t));
-  }
-  const patterns=permutations('1234');
-  let index=0;
-  $('#next').onclick=()=>{
-    $('#drill').textContent=[...patterns[index]].join('  ·  ');
-    $('#step').textContent=(index+1)+' / '+patterns.length;
-    index=(index+1)%patterns.length;
-  };
-  $('#next').click();
-
 const all=s=>[...document.querySelectorAll(s)];
   const read=(k,f)=>{try{return JSON.parse(localStorage.getItem('fw-room:'+k))??f}catch{return f}};
   function save(k,v){try{localStorage.setItem('fw-room:'+k,JSON.stringify(v));return true}catch{return false}}
   const notes='C C# D D# E F F# G G# A A# B'.split(' '), note=n=>notes[(n%12+12)%12], name=n=>note(n)+String(Math.floor(n/12)-1);
   const sets=[[40,45,50,55,59,64],[38,45,50,55,59,64],[39,44,49,54,58,63],[38,45,50,55,57,62],[38,43,50,55,59,62]];
   const tuning=()=>sets[$('#tuning').selectedIndex], hz=n=>(+$('#refHz').value||440)*2**((n-69)/12);
-  let audio,stream,frame,locked=-1,generation=0,sounding,attempt=0;
+  let audio,stream,frame,locked=-1,generation=0,sounding;
   async function context(){
     audio??=new (window.AudioContext||window.webkitAudioContext)();
     if(audio.state!=='running')await audio.resume();
@@ -132,46 +120,7 @@ const all=s=>[...document.querySelectorAll(s)];
       s.getAudioTracks()[0].onended=()=>{if(id===generation)closeMic()};sample(0);
     }catch(e){if(id===generation){closeMic();$('#hint').textContent='无法使用麦克风，请检查系统与浏览器权限。仍可点 ♪ 听音调弦。'}}
   };
-  let timer,nextTime,beat=0,taps=[],bar=0;
-  const queued=new Set(),speed=$('#speed'),meter=$('#meter'),tick=$('#tick'),div=$('#division');
-  function tempo(n){speed.value=Math.round(n);$('#bpm').value=speed.value;save('bpm',speed.value)}
-  tempo(read('bpm',80));speed.oninput=()=>tempo(speed.value);
-  $('#minus').onclick=()=>tempo(+speed.value-1);$('#plus').onclick=()=>tempo(+speed.value+1);
-  $('#tap').onclick=()=>{
-    const t=performance.now();if(t-taps.at(-1)>2000)taps=[];
-    taps=[...taps.slice(-5),t];if(taps.length>1)tempo(60000*(taps.length-1)/(t-taps[0]));
-  };
-  function resetBeat(){
-    beat=bar=0;$('#beats').replaceChildren(...Array.from({length:+meter.value},()=>document.createElement('i')));
-    $('#bars').textContent='每个灯代表一拍，6/8 按八分音符计拍。';
-  }
-  function stop(){
-    attempt++;clearInterval(timer);timer=null;for(const o of queued)o.stop();queued.clear();
-    tick.textContent='开始';resetBeat();
-  }
-  div.onchange=meter.onchange=stop;resetBeat();
-  function schedule(){
-    const now=audio.currentTime;if(nextTime<now)nextTime=now+.005;
-    while(nextTime<now+.095){
-      const sub=beat%+div.value,mark=Math.floor(beat/+div.value),strong=!sub&&$('#accent').checked&&(mark===0||(+meter.value===6&&mark===3));
-      if(beat===0){if(bar&&bar%4===0&&$('#ramp').checked)tempo(+speed.value+2);bar++}
-      const o=audio.createOscillator(),v=audio.createGain();
-      o.frequency.value=strong?1150:sub?450:750;
-      v.gain.setValueAtTime((sub ? .001 : .003)*+$('#vol').value,nextTime);v.gain.linearRampToValueAtTime(0,nextTime+.035);
-      o.connect(v).connect(audio.destination);queued.add(o);o.onended=()=>queued.delete(o);
-      o.start(nextTime);o.stop(nextTime+.04);
-      const id=attempt,num=bar;
-      if(!sub)setTimeout(()=>{if(id===attempt){
-        all('#beats i').forEach((el,i)=>el.classList.toggle('lit',i===mark));$('#bars').textContent='第 '+num+' 小节 · 第 '+(mark+1)+' 拍';
-      }},(nextTime-now)*1000);
-      beat=(beat+1)%(+meter.value*+div.value);nextTime+=60/(+speed.value*+div.value);
-    }
-  }
-  tick.onclick=async()=>{
-    if(timer)return stop();const id=++attempt;
-    try{await context();if(id!==attempt)return;nextTime=audio.currentTime+.03;tick.textContent='停止';timer=setInterval(schedule,20);schedule()}
-    catch{stop();tick.textContent='重试音频'}
-  };
+  const stop=mountGuitarLab({context,hz,name,read,save});
   const options=(sel,values)=>values.forEach(v=>$(sel).add(new Option(v,v)));
   options('#shift',Array.from({length:25},(_,i)=>i-12));$('#shift').value='0';
   options('#capo',Array.from({length:13},(_,i)=>i));
@@ -227,7 +176,21 @@ const all=s=>[...document.querySelectorAll(s)];
   const tabs=all('#areas button');
   tabs.forEach((b,i)=>b.onclick=()=>{
     cleanup();tabs.forEach((t,j)=>t.setAttribute('aria-pressed',i===j));all('#practice .tools').forEach((t,j)=>t.hidden=i!==j);
-  });tabs[0].click();
+    if(!$('#practice').hidden)history.replaceState(null,'','#'+b.dataset.tool);
+  });
+  function openHash(){
+    const selected=tabs.find(b=>'#'+b.dataset.tool===location.hash);
+    if(selected)$('[data-view="practice"]').click();
+    (selected||tabs[0]).click();
+  }
+  all('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+    const section=tabs.find(t=>t.getAttribute('aria-pressed')==='true');
+    if(b.dataset.view==='practice'&&section)history.replaceState(null,'','#'+section.dataset.tool);
+    if(b.dataset.view!=='practice'&&tabs.some(t=>'#'+t.dataset.tool===location.hash))history.replaceState(null,'',location.pathname+location.search);
+  }));
+  window.addEventListener('hashchange',openHash);
+  openHash();
+
   document.addEventListener('leavepractice',cleanup);window.addEventListener('pagehide',cleanup);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cleanup()});
 })();

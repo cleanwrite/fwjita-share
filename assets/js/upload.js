@@ -168,6 +168,7 @@
       }
       if(!xhr.status||!d||xhr.status>=500){
         notice('未收到投稿确认，文件和信息仍在。请先核对是否已送达，避免重复投稿。',true);
+        if(endpoints[0]===api)endpoints.reverse();
         connect();
       }else{
         notice(d.error||'请检查文件和信息后重试。',true);
