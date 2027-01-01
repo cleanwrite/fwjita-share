@@ -1,0 +1,17 @@
+#deviceData small{color:#99400e}#deviceData h2{font-size:25px}#deviceData section{border-top:1px solid var(--line);padding-top:15px;margin-top:17px}
+#deviceCounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}#deviceCounts div{background:#f7f4ea;border-radius:12px;font-size:13px;padding:12px}#deviceCounts strong{display:block;font-size:24px}
+.dataLine{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}#snapshots .dataLine{padding:6px 0}#deviceData button:not(.solid){border-radius:9px;background:#f6f3ea}#deviceData #removeData{color:#a03a1e}#deviceData #dataMessage{color:#99400e}#deviceData #durableState{flex:1;min-width:130px}#deviceData .close-btn{border-radius:50%}#dataBtn{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:480px){#deviceCounts div{padding:9px;font-size:12px}#deviceData{padding:18px}.dataLine{font-size:13px}}
+
+.status{flex-wrap:wrap}
+.status #dataBtn{margin-left:auto;background:#f1ede2;border-radius:9px;padding:7px 13px;text-decoration:none;color:#4a432f}
+.status #dataBtn:hover,.storageLink:hover{background:#ffe3a1}
+.storageLink{background:#f6efe2;margin-top:14px}
+footer.wrap div{flex-wrap:wrap;row-gap:5px}
+#deviceData{overscroll-behavior:contain}
+#deviceData h3{margin:0}#deviceData .dataLine button{min-height:40px}
+#deviceData #removeData{background:none;padding:0}
+#deviceData .dataLine span{min-width:120px}
+#deviceData #dataMessage:empty{display:none}
+#deviceData p{line-height:1.6}
+@media(max-width:480px){#deviceData .dataLine button{font-size:14px}#deviceData h2{font-size:23px}#deviceData #removeData{font-size:13px}.status{gap:4px}}

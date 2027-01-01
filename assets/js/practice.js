@@ -28,7 +28,13 @@
   $('#chords button').click();
 const all=s=>[...document.querySelectorAll(s)];
   const read=(k,f)=>{try{return JSON.parse(localStorage.getItem('fw-room:'+k))??f}catch{return f}};
-  function save(k,v){try{localStorage.setItem('fw-room:'+k,JSON.stringify(v));return true}catch{return false}}
+  function save(k,v){
+    try{
+      localStorage.setItem('fw-room:'+k,JSON.stringify(v));
+      window.dispatchEvent(new Event('fw-data-change'));
+      return true;
+    }catch{window.dispatchEvent(new Event('fw-storage-error'));return false}
+  }
   const notes='C C# D D# E F F# G G# A A# B'.split(' '), note=n=>notes[(n%12+12)%12], name=n=>note(n)+String(Math.floor(n/12)-1);
   const sets=[[40,45,50,55,59,64],[38,45,50,55,59,64],[39,44,49,54,58,63],[38,45,50,55,57,62],[38,43,50,55,59,62]];
   const tuning=()=>sets[$('#tuning').selectedIndex], hz=n=>(+$('#refHz').value||440)*2**((n-69)/12);

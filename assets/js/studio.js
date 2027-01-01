@@ -23,7 +23,10 @@
   const lists={stars:read('stars'),recent:read('recent')};
   function save(key,values){
     lists[key]=values;
-    try{localStorage.setItem('fw-'+key,JSON.stringify(values))}catch{}
+    try{
+      localStorage.setItem('fw-'+key,JSON.stringify(values));
+      window.dispatchEvent(new Event('fw-data-change'));
+    }catch{window.dispatchEvent(new Event('fw-storage-error'))}
   }
   const formats={gp:'Guitar Pro',pdf:'PDF',images:'图片'};
   function prepare(tab){
@@ -90,6 +93,11 @@
     row.append(open,fav);
     return row;
   }
+  window.addEventListener('storage',event=>{
+    if(event.key!=='fw-stars'&&event.key!=='fw-recent'&&event.key!==null)return;
+    lists.stars=read('stars');lists.recent=read('recent');
+    if(view!=='practice')render();
+  });
   function render(){
     const words=$('#q').value.trim().toLowerCase().split(/\s+/);
     const category=$('#category').value;
@@ -107,7 +115,7 @@
     const list=$('#list');
     list.replaceChildren(...visible.slice(0,limit).map(card));
     if(!visible.length){
-      list.append(make('p',!tabs.length?'曲库未能载入，请刷新重试。':!$('#reset').hidden?'没有匹配的曲谱，试试清空筛选。':view==='stars'?'点曲谱旁的爱心，就能在这里找到它。':'打开曲谱后，最近的 30 条记录会保存在这台设备。','empty'));
+      list.append(make('p',!tabs.length?'曲库未能载入，请刷新重试。':!$('#reset').hidden?'没有匹配的曲谱，试试清空筛选。':view==='stars'?'点曲谱旁的爱心，就能在这里找到它。':'打开曲谱后，最近的 200 条记录会保存在这台设备。','empty'));
     }
     all('[data-format]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.format===format));
   }
@@ -131,7 +139,7 @@
   all('[data-format]').forEach(b=>b.onclick=()=>{format=b.dataset.format;limit=20;render()});
   for(const el of all('#q,#category,#order'))el.oninput=()=>{limit=20;render()};
   $('#reset').onclick=reset;
-  $('#clear').onclick=()=>{if(confirm('清空这台设备的最近记录？')){save('recent',[]);render()}};
+  $('#clear').onclick=()=>{if(confirm('清空这台设备的最近记录？之前的自动备份仍会保留。')){save('recent',[]);render()}};
   $('#more').onclick=()=>{limit+=20;render()};
   $('#shuffle').onclick=()=>show(visible[Math.floor(Math.random()*visible.length)]);
   document.addEventListener('keydown',e=>{
@@ -159,7 +167,7 @@
     if(!tab)return;
     document.dispatchEvent(new Event('leavepractice'));
     if(tab.id){
-      save('recent',[tab.id,...lists.recent.filter(id=>id!==tab.id)].slice(0,30));
+      save('recent',[tab.id,...lists.recent.filter(id=>id!==tab.id)].slice(0,200));
       if(view==='recent')render();
     }
     $('#title').textContent=tab.title;
