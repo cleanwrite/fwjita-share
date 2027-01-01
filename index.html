@@ -6,11 +6,11 @@
 <title>fw 吉他谱 · 在线曲库与练习室</title>
 <meta name="description" content="搜索吉他谱，打开本地 Guitar Pro、PDF 或图片。用节拍器练指法，随时查和弦。">
 <link rel="icon" href="assets/pick.svg">
-<link rel="stylesheet" href="assets/css/studio.css?v=3">
+<link rel="stylesheet" href="assets/css/studio.css?v=5">
 <script defer src="assets/js/tabs-data.js"></script>
 <script defer src="assets/js/community-v3.js"></script>
 <script defer src="assets/js/studio.js?v=3"></script>
-<script defer src="assets/js/practice.js"></script>
+<script defer src="assets/js/practice.js?v=5"></script>
 </head>
 <body>
 <header class="wrap">
@@ -46,18 +46,27 @@
 <button class="solid" id="more">加载更多 ↓</button>
 </div>
 <section id="practice" hidden>
-<div class="practice-top"><small>PRACTICE ROOM</small><h1>练习室</h1></div>
+<div class="practice-top"><small>PRACTICE ROOM</small><h1>练习室</h1><p>先调准每根弦，再跟着节拍慢慢练。</p></div>
+<div id="areas" role="group" aria-label="练习工具"><button>调音器</button><button>节拍与指法</button><button>和弦与移调</button><button>指板与音阶</button><button>练习记录</button></div>
 <div class="tools">
-<section><h2>和弦速查</h2><div id="chords"></div><div id="diagram"></div><p>从左到右为 6 弦到 1 弦。× 不弹，○ 空弦。实心圆是按弦位置。</p></section>
-<div>
-<section><h2>节拍器</h2>
-<div class="tempo"><button id="minus" aria-label="减速">−</button><strong><output id="bpm">80</output> BPM</strong><button id="plus" aria-label="加速">＋</button></div>
-<input id="speed" aria-label="每分钟拍数" type="range" min="35" max="220" value="80">
-<div id="beats"></div>
-<select id="meter" aria-label="每小节拍数"><option>4</option><option>3</option><option>2</option><option>6</option></select> 拍
-<button class="solid" id="tick">开始</button><button id="tap">点击测速</button></section>
-<section><h2>爬格子 <span id="step"></span></h2><div id="drill"></div><p>1 到 4 代表食指到小指，每指负责一品。跟着节拍一拍一指，从低音弦练到高音弦。</p><button id="next">下一组 →</button></section>
-</div></div>
+<section><small>01 / TUNER</small><h2>吉他调音器</h2>
+<div class="row"><select id="tuning" aria-label="调弦方式"><option>标准调弦</option><option>Drop D</option><option>降半音</option><option>DADGAD</option><option>开放 G</option></select><label>A4 <input id="refHz" type="number" min="430" max="450" value="440"> Hz</label></div>
+<div class="dial"><strong id="pitch">—</strong><div id="freq">等待拨弦</div><div class="scale"><i></i></div><div class="labels"><span>偏低 −50</span><span>音准 · 0</span><span>+50 偏高</span></div></div>
+<div class="row"><button class="solid" id="listen">开启麦克风</button><button id="autoString">自动选弦</button></div><p id="hint" role="status">声音仅在本机分析，离开调音器自动关闭。</p></section>
+<section><small>REFERENCE</small><h2>六弦校音</h2><div id="strings"></div><p>点弦名锁定目标。点 ♪ 听标准音，无需麦克风。请调低音量，单独拨响一根空弦。</p><p>指针偏左时缓慢拧紧，偏右时松弦。偏差超过半音时先核对弦号和八度，避免过紧。</p></section>
+</div>
+<div class="tools" hidden>
+<section><small>02 / RHYTHM</small><h2>节拍器</h2><div class="tempo"><button id="minus" aria-label="减速">−</button><strong><output id="bpm">80</output> BPM</strong><button id="plus" aria-label="加速">＋</button></div>
+<input id="speed" aria-label="每分钟拍数" type="range" min="35" max="220" value="80"><div id="beats"></div>
+<div class="row"><select id="meter" aria-label="拍号"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option><option value="6">6/8</option><option value="5">5/4</option></select><select id="division" aria-label="细分"><option value="1">每拍一下</option><option value="2">二等分</option><option value="3">三连音</option><option value="4">四等分</option></select><label><input type="checkbox" id="accent" checked> 重音</label></div>
+<label>音量 <input id="vol" type="range" min="0" max="100" value="50"></label><div class="row"><button id="tick" class="solid">开始</button><button id="tap">点击测速</button></div><label><input type="checkbox" id="ramp"> 每 4 小节提速 2 BPM</label><p id="bars">每个灯代表一拍，6/8 按八分音符计拍。</p></section>
+<section><small>DEXTERITY</small><h2>爬格子 <span id="step"></span></h2><div id="drill"></div><p>1 到 4 代表食指到小指，每指负责一品。跟着节拍一拍一指，从低音弦练到高音弦。</p><button id="next">下一组 →</button></section></div>
+<div class="tools" hidden>
+<section><small>03 / CHORDS</small><h2>和弦速查</h2><div id="chords"></div><div id="diagram"></div><p>从左到右为 6 弦到 1 弦。× 不弹，○ 空弦。实心圆是按弦位置。</p></section>
+<section><small>CAPO</small><h2>变调夹与移调</h2><label>输入和弦，用空格分开<input id="progression" maxlength="240" value="C G Am F"></label><div class="row"><label>升降 <select id="shift"></select> 半音</label><label>夹 <select id="capo"></select> 品</label></div><p>实际听到的和弦</p><strong id="actual"></strong><p>夹好变调夹后，按这些指法</p><strong id="fingers"></strong><p>支持升降号、七和弦和斜杠低音，例如 D/F#。按标准调弦换算。</p></section></div>
+<div class="tools" hidden><section><small>04 / FRETBOARD</small><h2>指板找音</h2><div class="row"><select id="rootNote" aria-label="根音"></select><select id="modeName" aria-label="音阶"><option>大调</option><option>自然小调</option><option>大调五声音阶</option><option>小调五声音阶</option><option>只看根音</option><option>全部音名</option></select></div><div id="board"></div><p>标准调弦 · 上方为 1 弦，橙色为根音。左右滑动看完整指板，点击任意品位试听。</p></section></div>
+<div class="tools" hidden><section><small>05 / FOCUS</small><h2>定时练习</h2><select id="minutes" aria-label="练习时长"><option>5</option><option selected>10</option><option>15</option><option>25</option><option>30</option></select> 分钟<strong id="clockFace"></strong><div class="row"><button class="solid" id="clockStart">开始练习</button><button id="clockEnd">结束并记录</button></div><p>可以切换到其他工具。暂停时不计时，满 1 分钟后可记录。关闭网页会结束本次计时。</p></section><section><small>THIS WEEK</small><h2>本周练习</h2><div id="week"></div><p id="total"></p><p>记录仅保存在此浏览器。</p></section></div>
+
 </section>
 </main>
 <dialog id="viewer" aria-labelledby="title">
