@@ -105,7 +105,103 @@
     }),status);
     preview.append(row);
   }
+  const course='零基础 · 六线谱 12 课';
+  const lessons={
+  "01 · 六根空弦的声音": [
+    56,
+    "从最细的 1 弦开始，沿着谱面由左向右弹。每小节只换一次弦，右手先找准位置再拨。",
+    "不看右手也能找到 1、3、6 弦。"
+  ],
+  "02 · 一弦上的三颗星": [
+    60,
+    "只用第 1 弦。食指按 1 品，无名指按 3 品，指尖贴近品丝后侧。数字 0 要松开左手。",
+    "空弦与按弦音量接近，按下时没有杂音。"
+  ],
+  "03 · 二弦上的小问答": [
+    56,
+    "右手食指和中指轮流拨第 2 弦。左手先预备在第 1 品和第 3 品上方，换音时尽量少抬指。",
+    "连续两遍保持食指、中指交替。"
+  ],
+  "04 · 跨过两根弦": [
+    58,
+    "第 2 弦 3 品切到第 1 弦空弦时，提前把下一根拨弦手指移到位。先单练前两小节。",
+    "换弦时没有多拨或拖拍。"
+  ],
+  "05 · 五声音阶小路": [
+    60,
+    "本课只用 C、D、E、G、A 五个音。先在第 5、4、3 弦上找出这五个位置，再弹第二行。",
+    "可以从低音弹到高音，再平稳地回来。"
+  ],
+  "06 · 把长音留满": [
+    60,
+    "每小节数四拍。数字后面的延音线表示继续让上一音响，直到下一次起音，不要重新拨弦。",
+    "第 4 和第 8 小节都能让声音保持四拍。"
+  ],
+  "07 · 低音与高音接力": [
+    58,
+    "右手拇指负责第 4、5、6 弦，食指拨 3 弦，中指拨 2 弦，无名指拨 1 弦。允许前一个音自然延续。",
+    "低音清楚，高音不抢拍，八小节不中断。"
+  ],
+  "08 · 半拍小火车": [
+    52,
+    "每拍数「一、和」。标在「和」上的音落在两次节拍器声之间。先只拍手数一行，再拿起吉他。",
+    "每拍两个音的地方速度均匀，不会越弹越快。"
+  ],
+  "09 · 小星星 · 低把位单音版": [
+    60,
+    "左手无名指从 5 弦 3 品开始，随后跳到 3 弦空弦。第 5 至 8 小节是同一个短句弹两遍。",
+    "记住开头四小节，再用同一段收尾。"
+  ],
+  "10 · 欢乐颂 · 单音主题版": [
+    60,
+    "第 4 小节的第一个音保持一拍半，第二个音在第 2 拍的「和」上弹。第 12 小节最后跨到第 3 弦空弦。",
+    "分别练熟第 4、8、12 小节，再从头连贯演奏。"
+  ],
+  "11 · 两只老虎 · 八分音符版": [
+    56,
+    "两小节为一组，每组第二小节重复第一小节。先慢练第 5 小节的四个半拍，再接两个一拍。",
+    "最后两小节从 5 弦 3 品到 6 弦 3 品能换得干净。"
+  ],
+  "12 · 生日快乐 · 三拍子版": [
+    58,
+    "先空两拍，在第 3 拍上弹两个均匀的短音。第 6 小节的高音在 1 弦 3 品，提前把无名指移过去。",
+    "从弱拍进入，每小节保持三拍，结尾留一拍安静。"
+  ]
+};
+  const orderedLessons=()=>tabs.filter(t=>t.category===course&&Object.hasOwn(lessons,t.title)).sort((a,b)=>a.title.localeCompare(b.title));
+  let courseOpened=false;
+  function beginLessons(){
+    if(!orderedLessons().length)return;
+    $('[data-view="all"]').click();
+    $('#category').value=course;
+    $('#order').value='name';
+    render();
+    courseOpened=true;
+    history.replaceState(null,'','#beginner');
+    $('#lessonIntro').scrollIntoView({block:'start'});
+  }
+  $('#beginLessons').onclick=beginLessons;
+  function lessonInfo(tab){
+    const box=$('#lessonNote');
+    const sequence=orderedLessons();
+    const index=sequence.findIndex(t=>t.id===tab.id);
+    box.hidden=index<0;box.replaceChildren();
+    if(box.hidden)return;
+    const [bpm,tip,check]=lessons[tab.title];
+    const top=make('div');
+    top.append(make('strong','第 '+(index+1)+' 课 · '+bpm+' BPM'));
+    for(const [offset,label] of [[-1,'上一课'],[1,'下一课']]){
+      const next=sequence[index+offset];
+      if(next)top.append(button(label,()=>{
+        const key=$('#modes [aria-pressed="true"]')?.className;
+        if(location.hash.startsWith('#score-'))history.replaceState(null,'','#score-'+next.id);
+        show(next,next.files[key]?key:undefined);
+      }));
+    }
+    box.append(top,make('p',tip),make('small','过关目标 · '+check));
+  }
   function openShared(){
+    if(location.hash==='#beginner'&&catalogReady){beginLessons();return}
     const id=location.hash.match(/^#score-(\d+)$/)?.[1];
     if(!id||!catalogReady)return;
     const item=tabs.find(t=>String(t.id)===id);
@@ -201,6 +297,8 @@
   function render(){
     const words=$('#q').value.trim().toLowerCase().split(/\s+/);
     const category=$('#category').value;
+    $('#beginLessons').hidden=!tabs.some(t=>t.category===course);
+    if(courseOpened&&location.hash==='#beginner'&&(category!==course||view!=='all'))history.replaceState(null,'',location.pathname+location.search);
     resumeCard();
     const level=$('#levelFilter'),skill=$('#skillFilter');
     const filters=[
@@ -227,6 +325,11 @@
       chip.setAttribute('aria-label','取消'+label+'筛选 '+value);
       return chip;
     }));
+    $('#lessonIntro').hidden=category!==course||!visible.length;
+    const ordered=orderedLessons().filter(t=>visible.includes(t));
+    const recent=lists.recent.map(id=>ordered.find(t=>t.id===id)).find(Boolean);
+    $('#lessonStart').textContent=recent?'继续第 '+recent.title.slice(0,2)+' 课':'开始练习';
+    $('#lessonStart').onclick=()=>show(recent||ordered[0]||visible[0]);
     const order=$('#order').value;
     visible.sort((a,b)=>view==='recent'?lists.recent.indexOf(a.id)-lists.recent.indexOf(b.id):
       order==='name'?a.title.localeCompare(b.title,'zh'):order==='old'?a.id-b.id:b.id-a.id);
@@ -315,7 +418,7 @@
     }
     $('#title').textContent=tab.title;
     $('#byline').textContent=tab.id?[tab.section,tab.category,tab.artist,tab.estimated?'暂估难度 · '+tab.difficulty:tab.difficulty,tab.skills,tab.by?'贡献者 · '+tab.by:''].filter(Boolean).join('  /  '):'本地文件 · 仅在此浏览器中读取';
-    details(tab);
+    details(tab);lessonInfo(tab);
     const keys=Object.keys(tab.files);
     $('#modes').replaceChildren(...keys.map(k=>button(formats[k],()=>mode(tab,k),k)));
     if(!viewer.open)viewer.showModal();
@@ -399,6 +502,11 @@
       tracks.onchange=()=>api.renderTracks([api.score.tracks[tracks.selectedIndex]]);
       controls.append(play,button('停止',()=>api.stop()),speed,tracks);
       let ready=false,lastSave=0;
+      if(!$('#lessonNote').hidden){
+        const guide=button('要点',()=>{viewer.scrollTop=0});
+        guide.title='回到本课练习提示';
+        controls.append(guide);
+      }
       api.playerReady.on(()=>{
         if(ready||signal.aborted)return;
         ready=true;play.disabled=false;api.playbackSpeed=mark.rate;

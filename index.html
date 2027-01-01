@@ -44,7 +44,7 @@
 <link rel="stylesheet" href="assets/css/upload.css?v=1">
 <script defer src="assets/js/community-v3.js?v=11"></script>
 <script defer src="assets/js/upload.js?v=3"></script>
-<script defer src="assets/js/studio.js?v=11"></script>
+<script defer src="assets/js/studio.js?v=12"></script>
 <link rel="stylesheet" href="assets/css/lab.css?v=7">
 <script defer src="assets/js/exercises.js?v=7"></script>
 <script defer src="assets/js/lab.js?v=7"></script>
@@ -52,7 +52,7 @@
 <link rel="stylesheet" href="assets/css/device.css?v=1">
 <script defer src="assets/js/device.js?v=2"></script>
 <link rel="stylesheet" href="assets/css/dark.css?v=1">
-<link rel="stylesheet" href="assets/css/room-v2.css?v=1">
+<link rel="stylesheet" href="assets/css/room-v2.css?v=2">
 </head>
 <body>
 <header class="wrap">
@@ -75,6 +75,7 @@
 <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input type="search" placeholder="搜索曲名、技巧、演奏者…" aria-label="搜索曲谱" id="q"><kbd>/</kbd></label>
 <button id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c6 0 6 12 12 12h3l-3-3m0 6 3-3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3l-3-3m0 6 3-3"/></svg> 随机来一首</button>
+<button id="beginLessons" hidden>零基础 12 课 →</button>
 </section>
 <section id="resume" hidden aria-label="继续练习"></section>
 <div class="toolrow">
@@ -86,6 +87,7 @@
 <div class="catalogFilters"><div class="refine"><select id="levelFilter" title="旧谱难度为暂估，可在曲谱详情中自定义" aria-label="难度"><option value="">全部难度</option><option>入门</option><option>基础</option><option>进阶</option><option>挑战</option><option>未标注</option></select>
 <select id="skillFilter" aria-label="技巧"><option value="">全部技巧</option></select><span id="catalogNote" role="status"></span></div>
 <div id="sections" aria-label="分区"></div></div>
+<section id="lessonIntro" hidden><div><strong>零基础 · 六线谱 12 课</strong><p>先学空弦和换弦，再弹四首熟悉的旋律。点开曲谱跟练，切到 PDF 可看指法和数拍提示。</p><a href="https://press.rebus.community/sightreadingforguitar/" rel="noopener noreferrer" target="_blank">延伸阅读 · Chelsea Green 英文视奏教材 ↗</a></div><button class="solid" id="lessonStart">从头开始</button></section>
 <div id="activeFilters" role="group" aria-label="当前筛选" hidden>
 <div id="filterChips"></div><button id="reset">清空筛选</button>
 </div>
@@ -166,7 +168,7 @@
 <dialog id="viewer" aria-labelledby="title">
 <div class="dialog-head"><h2 id="title"></h2><button class="exit" aria-label="关闭">×</button></div>
 <div id="byline"></div><div id="scoreInfo" hidden></div><div id="related" hidden></div><span id="scoreTime" role="status"></span><div id="modes"></div>
-<div id="preview"></div>
+<section id="lessonNote" hidden></section><div id="preview"></div>
 </dialog>
   <!-- 致谢弹窗 -->
   <dialog id="credits-modal" class="community">

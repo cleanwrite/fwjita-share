@@ -63,3 +63,21 @@
 #related{font-size:13px;color:var(--muted)}
 #related button{color:var(--ink);text-decoration:underline}
 @media(max-width:760px){.catalogFilters{margin:10px 0}.catalogFilters #sections{gap:5px}.catalogFilters .refine{max-width:100%}}
+
+.hero #beginLessons{display:inline-flex;margin:12px 0 0 12px;align-items:center;color:#ffedc3;background:#183e35;padding:10px 16px;border-radius:22px;font-size:14px;font-weight:650}
+.hero #beginLessons[hidden]{display:none}
+.hero #shuffle{display:inline-flex}
+#lessonIntro:not([hidden]),#lessonNote:not([hidden]){border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:16px 20px;margin:12px 0;font-size:14px;line-height:1.6}
+#lessonIntro:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:14px;scroll-margin:14px;border-left:4px solid #efac38}
+#lessonIntro button{flex:none}
+#lessonIntro p,#lessonNote p{margin:4px 0}
+#lessonIntro a,#lessonNote small{color:var(--muted);font-size:13px;letter-spacing:normal}
+#lessonIntro a{text-decoration:underline;text-underline-offset:3px}
+#lessonNote>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#lessonNote strong{margin-right:auto}
+#lessonNote button{border:1px solid var(--line);padding:6px 12px;border-radius:18px;color:var(--ink)}
+#lessonNote button:hover{background:#ffcb65;color:#2d1d0e}
+@media(max-width:620px){#lessonIntro:not([hidden]){display:block}#lessonIntro button{margin-top:10px}#lessonNote:not([hidden]){padding:12px}.hero #beginLessons{font-size:13px;padding:8px 11px;margin-left:4px}}
+
+#viewer .player{z-index:1001}
+@media(max-width:490px){#viewer .player button{padding:10px 7px;font-size:13px}#viewer .player select{max-width:78px;padding:7px 4px}}
