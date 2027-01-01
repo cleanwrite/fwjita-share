@@ -1,0 +1,65 @@
+/* Library & practice room */
+.hero{position:relative;overflow:hidden;isolation:isolate;background:#ffcb65}
+.hero::before,.practice-top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#ffd77b 8%,#ffd77b 35%,transparent 68%),url(../sunset-1000.webp) right 53% / max(68%,660px) auto no-repeat}
+.hero h1{letter-spacing:-.04em}
+.hero .search{box-shadow:0 5px 20px #60340412}
+#resume:not([hidden]),.route{display:flex;align-items:center;gap:16px;padding:16px 22px;margin:16px 0;border-radius:17px;background:#233e39;color:#fff7df}
+#resume>div{min-width:0;margin-right:auto}
+#resume strong,.route strong{display:block;font-size:19px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#resume small,.route small{font-size:11px;letter-spacing:.08em;color:#ffda8e}
+#resume button{flex:none}
+#resume:not([hidden])+.toolrow{margin-top:24px}
+.refine,#scoreInfo:not([hidden]),.pageTools,#routeSteps{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.refine{margin-top:14px}
+.refine select{font-size:13px;padding:8px 11px;max-width:46%}
+#sections{margin-top:10px}
+#catalogNote,.pageTools span,#scoreTime{font-size:13px;color:var(--muted)}
+#scoreInfo:not([hidden]),.pageTools{margin:14px 0;font-size:14px}
+#scoreInfo button,.pageTools button,.pageTools input,#scoreInfo select{border-radius:10px;padding:9px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px}
+.pageTools input{width:82px}
+.badges .grade{background:#d7ebe0;color:#14503e}
+.route{flex-wrap:wrap}
+#routeSteps{margin-left:auto}
+.route button{font-size:14px;padding:10px 14px;border-radius:11px;background:#ffffff17;color:#fff7df}
+.route button:hover,.route button.done{background:#ffca60;color:#36220b}
+.route .done:before{content:"✓ "}
+#routeTime{font-size:14px;font-variant-numeric:tabular-nums}
+#routeTime:empty{display:none}
+#practice .practice-top{position:relative;isolation:isolate;overflow:hidden;background:#ffd77b;display:block}
+.practice-top::before{background-position:center,right 43%}
+.selectable{display:grid;grid-template-columns:25px minmax(0,1fr);align-items:start;gap:6px}
+#adminModal .selectable>input{appearance:auto;accent-color:#c77210;width:18px;height:18px;margin:18px 0}
+.admin-tabs,.edit-tools{flex-wrap:wrap}
+.admin-row summary{cursor:pointer;font-weight:650}
+#adminModal .danger{color:var(--red);border:1px solid currentColor}
+#adminModal .admin-row button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.song{transition:transform .18s,box-shadow .18s}
+@media(hover:hover){.song:hover{transform:translateY(-2px);box-shadow:0 7px 20px #3e290910}}
+@media(prefers-reduced-motion:reduce){.song{transition:none}.song:hover{transform:none}}
+@media(max-width:760px){
+ .hero::before,.practice-top::before{background:linear-gradient(100deg,#ffd77b 6%,#ffd77be6 31%,#ffd77b22 83%),url(../sunset-420.webp) 60% center/cover}
+ #practice .practice-top{padding:17px}
+ #practice .practice-top h1{font-size:25px;margin:4px 0}
+ #practice .practice-top p{max-width:65%;font-size:13px}
+ .route,#resume:not([hidden]){gap:10px;margin:12px 0;padding:13px}
+ .route strong{font-size:17px}
+ #routeSteps{width:100%;gap:5px}
+ #routeSteps button{font-size:12px;flex:1;padding:10px 1px}
+ #resume button{font-size:13px;padding:10px}
+ #resume small{letter-spacing:0}
+ #resume strong{font-size:16px}
+ #scoreInfo button,#scoreInfo select,.pageTools button{font-size:13px;padding:8px}
+ .refine{gap:6px;margin-top:8px}
+ .refine select{padding:7px}
+ .admin-tabs{gap:5px}
+ #adminModal .admin-tabs button{padding:8px 6px;font-size:12px}
+}
+
+.catalogFilters,.bulkTools:not([hidden]),#related:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:14px 0}
+.catalogFilters .refine,.catalogFilters #sections{margin:0}
+.catalogFilters .refine select{max-width:145px}
+#adminModal .bulkTools select{width:auto;max-width:130px}
+.bulkTools{background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:14px}
+#related{font-size:13px;color:var(--muted)}
+#related button{color:var(--ink);text-decoration:underline}
+@media(max-width:760px){.catalogFilters{margin:10px 0}.catalogFilters #sections{gap:5px}.catalogFilters .refine{max-width:100%}}

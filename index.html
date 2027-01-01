@@ -40,18 +40,19 @@
 </script>
 <link rel="icon" href="assets/pick.svg">
 <link rel="stylesheet" href="assets/css/studio.css?v=6">
-<script defer src="assets/js/tabs-data.js"></script>
+<script>if(location.protocol==='file:')document.write('<script src="assets/js/tabs-data.js"><\/script>')</script>
 <link rel="stylesheet" href="assets/css/upload.css?v=1">
-<script defer src="assets/js/community-v3.js?v=9"></script>
-<script defer src="assets/js/upload.js?v=2"></script>
-<script defer src="assets/js/studio.js?v=9"></script>
+<script defer src="assets/js/community-v3.js?v=10"></script>
+<script defer src="assets/js/upload.js?v=3"></script>
+<script defer src="assets/js/studio.js?v=10"></script>
 <link rel="stylesheet" href="assets/css/lab.css?v=7">
 <script defer src="assets/js/exercises.js?v=7"></script>
 <script defer src="assets/js/lab.js?v=7"></script>
-<script defer src="assets/js/practice.js?v=8"></script>
+<script defer src="assets/js/practice.js?v=9"></script>
 <link rel="stylesheet" href="assets/css/device.css?v=1">
-<script defer src="assets/js/device.js?v=1"></script>
+<script defer src="assets/js/device.js?v=2"></script>
 <link rel="stylesheet" href="assets/css/dark.css?v=1">
+<link rel="stylesheet" href="assets/css/room-v2.css?v=1">
 </head>
 <body>
 <header class="wrap">
@@ -72,16 +73,19 @@
 <small>FW GUITAR &nbsp; / &nbsp; <span id="stats"></span></small>
 <h1>今天，弹点什么？</h1>
 <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-<input type="search" placeholder="搜索曲名、分类、贡献者…" aria-label="搜索曲谱" id="q"><kbd>/</kbd></label>
+<input type="search" placeholder="搜索曲名、技巧、演奏者…" aria-label="搜索曲谱" id="q"><kbd>/</kbd></label>
 <button id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c6 0 6 12 12 12h3l-3-3m0 6 3-3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3l-3-3m0 6 3-3"/></svg> 随机来一首</button>
 </section>
+<section id="resume" hidden aria-label="继续练习"></section>
 <div class="toolrow">
 <h2 id="heading">全部曲谱</h2>
 <div class="filters" aria-label="曲谱格式"><button data-format="" aria-pressed="true">全部</button><button data-format="gp">Guitar Pro</button><button data-format="pdf">PDF</button><button data-format="images">图片</button></div>
 <select id="category" aria-label="分类"><option value="">全部分类</option></select>
 <select id="order" aria-label="排序"><option value="new">最新收录</option><option value="name">曲名排序</option><option value="old">最早收录</option></select>
 </div>
-<div id="sections" aria-label="分区"></div>
+<div class="catalogFilters"><div class="refine"><select id="levelFilter" aria-label="难度"><option value="">全部难度</option><option>入门</option><option>基础</option><option>进阶</option><option>挑战</option><option>未标注</option></select>
+<select id="skillFilter" aria-label="技巧"><option value="">全部技巧</option></select><span id="catalogNote" role="status"></span></div>
+<div id="sections" aria-label="分区"></div></div>
 <div id="activeFilters" role="group" aria-label="当前筛选" hidden>
 <div id="filterChips"></div><button id="reset">清空筛选</button>
 </div>
@@ -91,6 +95,7 @@
 </div>
 <section id="practice" hidden>
 <div class="practice-top"><small>PRACTICE ROOM</small><h1>练习室</h1><p>先调准每根弦，再跟着节拍慢慢练。</p></div>
+<div class="route"><div><small>DAILY PRACTICE</small><strong>每日十分钟</strong></div><div id="routeSteps"><button data-step="0">01　热身 2′</button><button data-step="1">02　节奏 3′</button><button data-step="2">03　练曲 5′</button></div><span id="routeTime"></span><button id="routeStop" hidden>结束并记录</button></div>
 <div id="areas" role="group" aria-label="练习工具"><button data-tool="fingers">指法跟练</button><button data-tool="tempo">节拍器</button><button data-tool="tuner">调音器</button><button data-tool="chords">和弦移调</button><button data-tool="scales">指板音阶</button><button data-tool="log">练习记录</button></div>
 <div class="tools lab" id="fingerLab">
 <section class="shelf">
@@ -154,13 +159,13 @@
 <section><small>04 / CHORDS</small><h2>和弦速查</h2><div id="chords"></div><div id="diagram"></div><p>从左到右为 6 弦到 1 弦。× 不弹，○ 空弦。实心圆是按弦位置。</p></section>
 <section><small>CAPO</small><h2>变调夹与移调</h2><label>输入和弦，用空格分开<input id="progression" maxlength="240" value="C G Am F"></label><div class="row"><label>升降 <select id="shift"></select> 半音</label><label>夹 <select id="capo"></select> 品</label></div><p>实际听到的和弦</p><strong id="actual"></strong><p>夹好变调夹后，按这些指法</p><strong id="fingers"></strong><p>支持升降号、七和弦和斜杠低音，例如 D/F#。按标准调弦换算。</p></section></div>
 <div class="tools" hidden><section><small>05 / FRETBOARD</small><h2>指板找音</h2><div class="row"><select id="rootNote" aria-label="根音"></select><select id="modeName" aria-label="音阶"><option>大调</option><option>自然小调</option><option>大调五声音阶</option><option>小调五声音阶</option><option>只看根音</option><option>全部音名</option></select></div><div id="board"></div><p>标准调弦 · 上方为 1 弦，橙色为根音。左右滑动看完整指板，点击任意品位试听。</p></section></div>
-<div class="tools" hidden><section><small>06 / FOCUS</small><h2>定时练习</h2><select id="minutes" aria-label="练习时长"><option>5</option><option selected>10</option><option>15</option><option>25</option><option>30</option></select> 分钟<strong id="clockFace"></strong><div class="row"><button class="solid" id="clockStart">开始练习</button><button id="clockEnd">结束并记录</button></div><p>可以切换到其他工具。暂停时不计时，满 1 分钟后可记录。关闭网页会结束本次计时。</p></section><section><small>THIS WEEK</small><h2>本周练习</h2><div id="week"></div><p id="total"></p><button data-open-storage class="storageLink">本机数据与备份 →</button></section></div>
+<div class="tools" hidden><section><small>06 / FOCUS</small><h2>定时练习</h2><select id="minutes" aria-label="练习时长"><option>2</option><option>3</option><option>5</option><option selected>10</option><option>15</option><option>25</option><option>30</option></select> 分钟<strong id="clockFace"></strong><div class="row"><button class="solid" id="clockStart">开始练习</button><button id="clockEnd">结束并记录</button></div><p>可以切换到其他工具。暂停时不计时，满 1 分钟后可记录。关闭网页会结束本次计时。</p></section><section><small>THIS WEEK</small><h2>本周练习</h2><div id="week"></div><p id="total"></p><button data-open-storage class="storageLink">本机数据与备份 →</button></section></div>
 
 </section>
 </main>
 <dialog id="viewer" aria-labelledby="title">
 <div class="dialog-head"><h2 id="title"></h2><button class="exit" aria-label="关闭">×</button></div>
-<div id="byline"></div><div id="modes"></div>
+<div id="byline"></div><div id="scoreInfo" hidden></div><div id="related" hidden></div><span id="scoreTime" role="status"></span><div id="modes"></div>
 <div id="preview"></div>
 </dialog>
   <!-- 致谢弹窗 -->
@@ -204,6 +209,8 @@
 <div class="form-row"><label for="submitSongGroup">曲名 *</label><input maxlength="100" id="submitSongGroup" placeholder="例如：曲名 · 指弹版"></div>
 <div class="formSplit"><div class="form-row"><label for="submitSection">曲谱分区</label><select id="submitSection"><option>指弹演奏</option><option>游戏与影视</option><option>单曲</option><option>教学与改编</option><option>其他</option></select></div>
 <div class="form-row"><label for="submitCategory">分类 *</label><select id="submitCategory"></select><input aria-label="新分类名称" id="newCategory" placeholder="输入分类名" maxlength="48" hidden></div></div>
+<div class="formSplit"><div class="form-row"><label for="difficulty">演奏难度</label><select id="difficulty"><option value="">未标注</option><option>入门</option><option>基础</option><option>进阶</option><option>挑战</option></select></div>
+<div class="form-row"><label for="skills">技巧（选填）</label><input id="skills" maxlength="60" placeholder="如 横按、击勾弦、打板"></div></div>
 <div class="form-row"><label for="artist">演奏者或编曲者</label><input id="artist" maxlength="60" placeholder="可选"></div>
 <div class="form-row"><label for="submitContributor">贡献者署名</label><input id="submitContributor" maxlength="50" placeholder="留空显示为匿名"></div>
 <div class="form-row"><label for="submitBilibili">B 站主页（选填，审核后公开）</label><input id="submitBilibili" type="url" placeholder="https://space.bilibili.com/数字"></div>
@@ -231,8 +238,8 @@
       </div>
       <div id="adminContent" style="display:none;">
         <div class="admin-tabs"><button class="admin-tab" data-tab="pending">待审核</button>
-          <button class="admin-tab active" data-tab="tabs">已发布</button>
-          <button class="admin-tab" data-tab="archived">已下架</button><button class="admin-tab" data-tab="logs">操作日志</button>
+          <button class="admin-tab active" data-tab="live">已发布</button>
+          <button class="admin-tab" data-tab="archived">已下架</button><button class="admin-tab" data-tab="trash">回收站</button><button class="admin-tab" data-tab="logs">操作日志</button>
         </div>
         <input type="search" id="adminSearch" placeholder="搜索曲名、演奏者、分区或分类"><div id="adminTabContent"></div>
       </div>

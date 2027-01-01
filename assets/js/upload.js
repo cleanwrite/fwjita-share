@@ -5,7 +5,7 @@
   const stages=[...form.querySelectorAll('.postStage')], password=$('submitPassword');
   const main='https://fwjita.de5.net', alternate='https://fwjita-share.ss20211111705.workers.dev';
   const endpoints=location.origin===alternate?[alternate,main]:[main,alternate];
-  const fields=['submitSongGroup','submitSection','submitCategory','newCategory','artist','submitContributor','submitBilibili'];
+  const fields=['submitSongGroup','submitSection','submitCategory','newCategory','artist','difficulty','skills','submitContributor','submitBilibili'];
   const draftKey='fw-upload-draft-v1';
   const selected=[], MB=1024**2;
   let step=0,controller,busy=false,api=null,restored=false;
@@ -129,8 +129,11 @@
     $('submitWish').textContent=n===2?'确认投稿':'下一步 →';
     $('submitWish').disabled=busy||(n===2&&!api);
     if(n===2){
-      $('postPreview').replaceChildren(text('strong',name()),text('p',[$('submitSection').value,cat(),$('artist').value.trim()].filter(Boolean).join(' / ')),
+      $('postPreview').replaceChildren(text('strong',name()),text('p',[$('submitSection').value,cat(),$('artist').value.trim(),$('difficulty').value,$('skills').value.trim()].filter(Boolean).join(' / ')),
         text('p','贡献者 · '+($('submitContributor').value.trim()||'匿名')),text('b',selected.length+' 份文件 · '+size(filesSize())),text('p',selected.map(f=>f.name).join('、')));
+    }
+    if(n===2&&(window.liveTabs||[]).some(t=>t.title.trim().toLowerCase()===name().toLowerCase())){
+      $('postPreview').append(text('p','已有同名曲谱，请核对版本。不同编配可以继续提交。'));
     }
     modal.scrollTop=0;
   }
@@ -148,7 +151,7 @@
   function upload(){
     if(!api||busy)return;
     const data=new FormData();
-    for(const [key,value] of Object.entries({title:name(),section:$('submitSection').value,category:cat(),artist:$('artist').value.trim(),contributor:$('submitContributor').value.trim(),bilibili:$('submitBilibili').value.trim(),password:password.value}))data.set(key,value);
+    for(const [key,value] of Object.entries({title:name(),section:$('submitSection').value,category:cat(),difficulty:$('difficulty').value,skills:$('skills').value.trim(),artist:$('artist').value.trim(),contributor:$('submitContributor').value.trim(),bilibili:$('submitBilibili').value.trim(),password:password.value}))data.set(key,value);
     selected.forEach(f=>data.append('files',f));
     const xhr=new XMLHttpRequest();
     xhr.open('POST',api+'/api/submit');xhr.timeout=150000;xhr.responseType='json';

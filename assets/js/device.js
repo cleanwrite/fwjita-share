@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
-  const keys=['fw-stars','fw-recent',...['stars','done','lastEx','pos','exerciseBpm','bpm','metronome','logs','preferences'].map(k=>'fw-room:'+k)];
+  const keys=['fw-marks','fw-stars','fw-recent',...['stars','done','lastEx','pos','exerciseBpm','bpm','metronome','logs','preferences'].map(k=>'fw-room:'+k)];
   const dialog=$('deviceData');
   const el=(tag,str)=>{const n=document.createElement(tag);n.textContent=str;return n};
   const msg=s=>$('dataMessage').textContent=s;
@@ -23,6 +23,9 @@
     for(const [k,v] of Object.entries(data)){
       check(keys.includes(k));
       if(['fw-stars','fw-recent'].includes(k))check(Array.isArray(v)&&v.length<=50000&&v.every(x=>integer(x,1,Number.MAX_SAFE_INTEGER)));
+      else if(k==='fw-marks')check(Array.isArray(v)&&v.length<=600&&v.every(m=>record(m)&&Object.keys(m).length===6&&
+        integer(m.id,1,Number.MAX_SAFE_INTEGER)&&['gp','images','pdf'].includes(m.key)&&integer(m.hash,0,4294967295)&&
+        integer(m.pos,0,Number.MAX_SAFE_INTEGER)&&[.5,.65,.75,.85,1,1.25,1.5].includes(m.rate)&&['','入门','基础','进阶','挑战'].includes(m.level)));
       else if(['fw-room:done','fw-room:stars'].includes(k))check(Array.isArray(v)&&v.length<=84&&v.every(x=>integer(x,0,83)));
       else if(k==='fw-room:logs')check(record(v)&&Object.entries(v).every(([day,n])=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(day)&&integer(n,0,100000)));
       else if(k==='fw-room:metronome'){

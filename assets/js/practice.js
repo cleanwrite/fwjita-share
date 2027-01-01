@@ -164,20 +164,50 @@ const all=s=>[...document.querySelectorAll(s)];
   const duration=()=>+$('#minutes').value*60000,used=()=>elapsed+(start?Date.now()-start:0);
   function display(){
     const left=Math.ceil((duration()-used())/1000);
-    if(left<=0)return finish();
+    if(left<=0)return finish(true);
     const time=[Math.floor(left/60),left%60].map(v=>String(v).padStart(2,'0')).join(':');
+    const ticking=Boolean(start||elapsed);
+    const info=ticking?(start?'剩余 ':'已暂停 ')+time:'';
+    $('#routeTime').textContent=info;
+    $('#scoreTime').textContent=info;
+    $('#routeStop').hidden=!ticking;
     $('#clockFace').textContent=time;$('#areas').lastElementChild.textContent=start?'练习中 '+time:'练习记录';
     $('#minutes').disabled=!!(start||elapsed);$('#clockEnd').disabled=!start&&!elapsed;
     $('#clockStart').textContent=start?'暂停':elapsed?'继续':'开始练习';
   }
-  function finish(){
+  function finish(complete=false){
+    if(activeStep>=0){
+      if(complete)$('#routeSteps').children[activeStep].classList.add('done');
+      activeStep=-1;
+    }
     const min=Math.floor(Math.min(duration(),used())/60000);start=elapsed=0;clearInterval(loop);
     const k=dateKey(new Date());logs[k]=(logs[k]||0)+min;
     const saved=save('logs',logs);week();display();
     $('#total').textContent+=!saved?' · 本机存储不可用':min?' · 本次 '+min+' 分钟':' · 不足一分钟，未记录';
   }
   $('#clockStart').onclick=()=>{if(start){elapsed=used();start=0;clearInterval(loop)}else{start=Date.now();loop=setInterval(display,500)}display()};
-  $('#clockEnd').onclick=finish;$('#minutes').onchange=display;week();display();
+  let activeStep=-1;
+  function startStep(i,fromScore=false){
+    if(start||elapsed){
+      if(!confirm('还有计时中的练习。结束并记录后开始新一段？'))return;
+      finish();
+    }
+    activeStep=i;
+    const minutes=[2,3,5][i];
+    $('#minutes').value=String(minutes);
+    if(!fromScore){
+      if(i===2){
+        $('[data-view="all"]').click();
+        if(!$('#resume').hidden)$('#resume button').click();
+        else $('#heading').scrollIntoView();
+      }else $('#areas [data-tool="'+['fingers','tempo'][i]+'"]').click();
+    }
+    $('#clockStart').click();
+  }
+  all('#routeSteps button').forEach((b,i)=>b.onclick=()=>startStep(i));
+  $('#routeStop').onclick=()=>finish();
+  document.addEventListener('score-timer',()=>startStep(2,true));
+  $('#clockEnd').onclick=()=>finish();$('#minutes').onchange=display;week();display();
   function cleanup(){stop();closeMic();silence()}
   const tabs=all('#areas button');
   tabs.forEach((b,i)=>b.onclick=()=>{

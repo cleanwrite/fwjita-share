@@ -7,7 +7,7 @@ const MIME = {
 const cors = {
   'Access-Control-Allow-Origin':'*',
   'Access-Control-Allow-Headers':'Content-Type, Authorization',
-  'Access-Control-Allow-Methods':'GET, HEAD, POST, PATCH, OPTIONS'
+  'Access-Control-Allow-Methods':'GET, HEAD, POST, PATCH, DELETE, OPTIONS'
 };
 function json(data,status=200){
   return Response.json(data,{status,headers:{...cors,'Cache-Control':'private, no-store'}});
@@ -22,7 +22,13 @@ function fields(input){
   const title=clean(input.title,100), category=clean(input.category,48);
   const section=clean(input.section,20);
   if(!title||!category||!SECTIONS.includes(section))return null;
-  return {title,song_group:title,category,section,artist:clean(input.artist,60)};
+  const meta={title,song_group:title,category,section,artist:clean(input.artist,60)};
+  if('difficulty' in input){
+    if(!['','入门','基础','进阶','挑战'].includes(input.difficulty))return null;
+    meta.difficulty=input.difficulty;
+  }
+  if('skills' in input)meta.skills=clean(input.skills,60);
+  return meta;
 }
 async function list(env,all=false){
   const sql='SELECT id,data,state,revision,updated FROM library'+(all?'':" WHERE state='live'")+' ORDER BY id DESC';
@@ -91,11 +97,24 @@ async function fileResponse(req,env,path,id,ext){
     'Content-Disposition':'inline; filename="score.'+ext+'"'};
   return new Response(req.method==='HEAD'?null:bytes,{headers});
 }
+async function recycle(req,env,id,restore){
+  const revision=(await req.json().catch(()=>null))?.revision;
+  if(!Number.isSafeInteger(revision))return fail('请刷新曲库');
+  const sql=restore
+    ? "UPDATE library SET state=CASE WHEN json_extract(data,'$.trashedFrom')='pending' THEN 'pending' ELSE 'archived' END,data=json_remove(data,'$.trashedFrom'),revision=revision+1,updated=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND json_extract(data,'$.trashedFrom') IS NOT NULL"
+    : "UPDATE library SET data=json_set(data,'$.trashedFrom',state),state='archived',revision=revision+1,updated=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND json_extract(data,'$.trashedFrom') IS NULL";
+  const result=await env.DB.prepare(sql).bind(id,revision).run();
+  if(result.meta.changes!==1)return fail('状态已变化，请刷新后重试',409);
+  // Keep the existing state-change trigger and add an explicit recycle event.
+  await env.DB.prepare("INSERT INTO activity(label) SELECT ? || json_extract(data,'$.title') FROM library WHERE id=?")
+    .bind(restore?'移出回收站 · ':'移入回收站 · ',id).run();
+  return json({success:true});
+}
 async function update(req,env,id){
   const input=await req.json().catch(()=>null);
   const meta=input&&fields(input);
   if(!meta||!['pending','live','archived'].includes(input.state))return fail('请检查标题、分区和状态');
-  const result=await env.DB.prepare('UPDATE library SET data=json_patch(data,?),state=?,revision=revision+1,updated=CURRENT_TIMESTAMP WHERE id=? AND revision=?')
+  const result=await env.DB.prepare('UPDATE library SET data=json_patch(data,?),state=?,revision=revision+1,updated=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND json_extract(data,\'$.trashedFrom\') IS NULL')
     .bind(JSON.stringify(meta),input.state,id,Number(input.revision)).run();
   if(result.meta.changes!==1)return fail('记录已更新，请刷新后重试',409);
   return json({success:true});
@@ -112,6 +131,9 @@ async function api(req,env,path){
   if(!admin(req,env))return fail('管理密码不正确',403);
   if(path==='/api/tabs-data'&&req.method==='GET')return json({success:true,data:await list(env,true)});
   const tab=path.match(/^\/api\/tabs\/(\d+)$/);
+  if(tab&&req.method==='DELETE')return recycle(req,env,Number(tab[1]),false);
+  const restore=path.match(/^\/api\/tabs\/(\d+)\/restore$/);
+  if(restore&&req.method==='POST')return recycle(req,env,Number(restore[1]),true);
   if(tab&&req.method==='PATCH')return update(req,env,Number(tab[1]));
   if(path==='/api/admin/logs'&&req.method==='GET'){
     const logs=await env.DB.prepare('SELECT label,at FROM activity ORDER BY id DESC LIMIT 100').all();
