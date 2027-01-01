@@ -20,11 +20,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: fwjita-worker
+          sparse-checkout: |
+            fwjita-worker
+            tests
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Run offline Worker tests
+        run: node tests/worker.mjs
       - name: Build Worker
         working-directory: fwjita-worker
         run: npx --yes wrangler@4.147.0 deploy --dry-run
@@ -39,4 +43,20 @@ jobs:
             exit 1
           fi
           if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then unset CLOUDFLARE_ACCOUNT_ID; fi
-          npx --yes wrangler@4.147.0 deploy
+          if ! npx --yes wrangler@4.147.0 deploy > "$RUNNER_TEMP/deploy.log" 2>&1; then
+            log="$RUNNER_TEMP/deploy.log"
+            cat "$log"
+            if grep -Eqi '10000|10001|9109|authentication error|invalid.*token|not authorized|permission denied|unauthorized' "$log"; then
+              echo "::error::Cloudflare authorization failed. Check CF_API_TOKEN and its Worker permissions."
+            elif grep -Eqi 'account_id|account id|multiple accounts|account list|memberships' "$log"; then
+              echo "::error::Account selection failed. Check CLOUDFLARE_ACCOUNT_ID in Actions secrets."
+            elif grep -Eqi 'namespace|KV_LOCK' "$log"; then
+              echo "::error::Check the KV_LOCK namespace and the target account."
+            elif grep -Eqi 'compatibility date|compatibility_date' "$log"; then
+              echo "::error::Review the Worker compatibility date."
+            else
+              echo "::error::Deployment failed. See the Wrangler log in this step."
+            fi
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/deploy.log"
