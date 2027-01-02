@@ -66,3 +66,29 @@
 @keyframes hit{0%{transform:translateY(2px)}50%{transform:translateY(-3px)}100%{transform:none}}
 }
 @media(prefers-reduced-motion:reduce){#practice *{animation:none!important;transition:none!important}#pendulum{transform:none!important}}
+/* A fixed six-string grid keeps the highlighted positions on the string centers. */
+#fingerLab .neck{background:#212621;color:#fff7e9;box-shadow:inset 0 0 0 1px #ffffff12}
+#liveNeck:before,#liveNeck:after{content:"";position:absolute;left:0;right:0;pointer-events:none}
+#liveNeck:before{top:18%;bottom:1%;border-radius:6px;background:linear-gradient(90deg,#0004 20%,transparent 20%),repeating-linear-gradient(178deg,#40291b26 0 1px,transparent 1px 5px),linear-gradient(115deg,#68432e,#472e23 60%,#65422c);box-shadow:inset 0 1px 8px #180f09aa}
+#liveNeck:after{top:var(--active-string);height:2px;transform:translateY(-50%);background:#ffca62;box-shadow:0 0 7px #ffab2088}
+#frets i{border-color:#e7d2b49e;box-shadow:inset -2px 0 1px #10090055}
+#frets b:after{background:linear-gradient(#fef6e6cf,#cec4ad99);box-shadow:0 2px 1px #1b110966}
+#frets .inlay:before,#frets .pair:after{content:"";position:absolute;width:9px;height:9px;background:#f8edca8c;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+#frets .pair:before{top:33%}#frets .pair:after{top:67%}
+#dot,#shadow{z-index:1}
+#dot{background:#ffcb61;box-shadow:0 0 0 4px #ffbc294d,0 3px 7px #130e09aa}
+.phraseLine{height:3px;border-radius:4px;overflow:hidden;background:#ffffff24;margin-top:11px}
+#progressFill{display:block;height:100%;background:#ffbe30}
+#stringVoice{max-width:145px}
+#fingerLab #audition{background:#f9e9c4;color:#583e0d;font-size:14px;padding:9px 13px}
+[data-theme=dark] #fingerLab #audition{background:#47391c;color:#ffdf98}
+@media(prefers-reduced-motion:no-preference){
+ #progressFill{transition:width .11s linear}
+ #roll button,#exList button{transition:background-color .14s,color .14s}
+}
+@media(max-width:600px){
+ #practice:has(#fingerLab:not([hidden])) .practice-top{display:none}
+ #practice:has(#fingerLab:not([hidden])) .route{padding:10px 12px;gap:6px}
+ #practice:has(#fingerLab:not([hidden])) .route small{display:none}
+ .route #routeSteps button{min-height:34px}
+}

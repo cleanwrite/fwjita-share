@@ -1,5 +1,5 @@
 'use strict';
-function mountGuitarLab({context,hz,name,read,save}) {
+function mountGuitarLab({context,hz,name,read,save,guitar,loadStrings}) {
   const $=id=>document.getElementById(id);
   const all=s=>[...document.querySelectorAll(s)];
   const el=(tag,txt)=>{const n=document.createElement(tag);n.textContent=txt;return n};
@@ -48,6 +48,7 @@ function mountGuitarLab({context,hz,name,read,save}) {
     const id=epoch;
     try{
       audio=await context();
+        if(kind==='fingers'&&$('noteOn').checked)await loadStrings();
       if(id!==epoch)return;
       let next=audio.currentTime+.06;
       function tick(){
@@ -111,7 +112,12 @@ function mountGuitarLab({context,hz,name,read,save}) {
     for(let i=1;i<=6;i++){
       const s=el('b',i);s.style.setProperty('--weight',(i*.38+.6)+'px');n.append(s);
     }
-    for(let j=0;j<4;j++)n.append(el('i',''));
+    for(let j=0;j<4;j++){
+        const wire=el('i','');
+        const pos=first()+j;
+        if([3,5,7,9,12,15].includes(pos))wire.className=pos===12?'inlay pair':'inlay';
+        n.append(wire);
+      }
   }
   function dot(id,s){
     const d=$(id);
@@ -136,6 +142,8 @@ function mountGuitarLab({context,hz,name,read,save}) {
     pointer=i;
     const s=entry.steps[i],next=entry.steps[i===end?begin:i+1];
     dot('dot',s);dot('shadow',next);
+    $('liveNeck').style.setProperty('--active-string',(25+(s.s-1)*13.5)+'%');
+    $('progressFill').style.width=((i-begin+1)/(end-begin+1)*100)+'%';
     $('shadow').hidden=s.s===next.s&&s.f===next.f;
     const desc=s.f?fret(s)+' 品 · '+finger[s.f]+(s.action?' · '+s.action:''):'空弦 · '+hand[s.action];
     $('cue').textContent=s.s+' 弦 · '+desc+' · '+name(pitch(s));
@@ -182,14 +190,22 @@ function mountGuitarLab({context,hz,name,read,save}) {
     const other=filtered.filter(x=>x!==entry);
     choose(other[Math.floor(Math.random()*other.length)]||entry);$('fingerLab').classList.remove('browsing');
   };
-  function pluck(s,t){
-    const f=hz(pitch(s));
-    sound(t,f,.16,.58,'triangle');sound(t,f*2,.045,.2);
+  function pluck(s,t,length=1.65){
+    if(!window.fwStrings)return;
+    const midi=pitch(s);
+    const voice=guitar(audio,midi,hz(midi),t,length,$('stringVoice').value,.34);
+    voices.add(voice);
+    voice.onended=()=>voices.delete(voice);
   }
-  async function preview(){
-    if(!$('noteOn').checked)return;
+  $('audition').onclick=()=>{stop();preview(true)};
+  $('stringVoice').onchange=()=>{if(mode!=='fingers'){stop();preview(true)}};
+  $('noteOn').addEventListener('change',()=>{
+    if($('noteOn').checked)loadStrings().catch(()=>{$('exMsg').textContent='音色未载入，请稍后重试。'});
+  });
+  async function preview(force=false){
+    if(!force&&!$('noteOn').checked)return;
     const id=epoch;
-    try{audio=await context();if(id===epoch)pluck(entry.steps[pointer],audio.currentTime+.02)}
+    try{audio=await context();await loadStrings();if(id===epoch)pluck(entry.steps[pointer],audio.currentTime+.02)}
     catch{$('exMsg').textContent='请检查浏览器音频权限。'}
   }
   $('oneStep').onclick=()=>{stop();paint(pointer===end?begin:pointer+1);preview()};
@@ -209,7 +225,7 @@ function mountGuitarLab({context,hz,name,read,save}) {
         return seconds;
       }
       const index=i,round=count;
-      if($('noteOn').checked)pluck(entry.steps[index],t);
+      if($('noteOn').checked)pluck(entry.steps[index],t,Math.min(1.8,seconds*1.35));
       if($('clickOn').checked)sound(t,(index-begin)%4?740:1180,.085,.043);
       at(t,()=>{lap=round;paint(index)});
       if(i===end){

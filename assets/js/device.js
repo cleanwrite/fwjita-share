@@ -48,7 +48,7 @@
     return data;
   }
   // Only known, non-sensitive, device-local preferences. Never save form inputs or file contents.
-  const remember=['tuning','refHz','minutes','rootNote','modeName','repeatDrill','lead','noteOn','clickOn','faster'];
+  const remember=['stringVoice','tuning','refHz','minutes','rootNote','modeName','repeatDrill','lead','noteOn','clickOn','faster'];
   let timer,leaving=false,db,warning='';
   const connect=()=>db??=new Promise((resolve,reject)=>{
     const open=indexedDB.open('fw-guitar-local',1);

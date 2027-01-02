@@ -39,6 +39,55 @@ const all=s=>[...document.querySelectorAll(s)];
   const sets=[[40,45,50,55,59,64],[38,45,50,55,59,64],[39,44,49,54,58,63],[38,45,50,55,57,62],[38,43,50,55,59,62]];
   const tuning=()=>sets[$('#tuning').selectedIndex], hz=n=>(+$('#refHz').value||440)*2**((n-69)/12);
   let audio,stream,frame,locked=-1,generation=0,sounding;
+// Voice samples are loaded only when the player asks for a pitched note.
+  let bankRequest;
+  const bufferCache=new Map();
+  function loadStrings(){
+    if(window.fwStrings)return Promise.resolve();
+    if(!bankRequest)bankRequest=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='assets/js/strings-bank.js?v=1';
+      script.onload=resolve;
+      script.onerror=()=>{bankRequest=null;script.remove();reject(Error('音色载入失败'))};
+      document.head.append(script);
+    });
+    return bankRequest;
+  }
+  function guitar(ctx,midi,frequency,when,length,style,volume){
+    const {programs,samples}=window.fwStrings;
+    const zones=programs[style]||programs.steel;
+    const id=(zones.find(([max])=>midi<=max)||zones.at(-1))[1];
+    const [rate,loop,end,pcm]=samples[id];
+    if(!bufferCache.has(id)){
+      const bytes=Uint8Array.from(atob(pcm),c=>c.charCodeAt(0));
+      const view=new DataView(bytes.buffer);
+      const buf=ctx.createBuffer(1,bytes.length/2,rate),ch=buf.getChannelData(0);
+      let peak=0;
+      for(let i=0;i<ch.length;i++){
+        ch[i]=view.getInt16(2*i,true)/32768;
+        peak=Math.max(peak,Math.abs(ch[i]));
+      }
+      for(let i=0;i<ch.length;i++)ch[i]/=peak||1;
+      bufferCache.set(id,buf);
+    }
+    const source=ctx.createBufferSource(),env=ctx.createGain(),body=ctx.createBiquadFilter();
+    source.buffer=bufferCache.get(id);source.loop=true;
+    source.loopStart=loop/rate;source.loopEnd=end/rate;
+    // The loop covers one string period. Tune it to the user's reference pitch.
+    source.playbackRate.value=frequency*(end-loop)/rate;
+    const duration=style==='muted'?Math.min(.28,length):length;
+    body.type='lowpass';body.Q.value=.45;
+    body.frequency.setValueAtTime(style==='nylon'?4300:7600,when);
+    body.frequency.exponentialRampToValueAtTime(Math.max(1100,frequency*3),when+duration);
+    env.gain.setValueAtTime(0,when);
+    env.gain.linearRampToValueAtTime(volume,when+.003);
+    env.gain.exponentialRampToValueAtTime(.27*volume,when+duration*.58);
+    env.gain.exponentialRampToValueAtTime(.0001,when+duration);
+    source.connect(body).connect(env).connect(ctx.destination);
+    source.start(when);source.stop(when+duration+.01);
+    return source;
+  }
+
   async function context(){
     audio??=new (window.AudioContext||window.webkitAudioContext)();
     if(audio.state!=='running')await audio.resume();
@@ -48,10 +97,9 @@ const all=s=>[...document.querySelectorAll(s)];
   async function play(n){
     closeMic();silence();const id=generation;
     try{
-      const a=await context();if(id!==generation)return;
-      const t=a.currentTime,o=a.createOscillator(),v=a.createGain();
-      o.frequency.value=hz(n);o.type='triangle';v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.13,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+1.6);
-      o.connect(v).connect(a.destination);o.start();o.stop(t+1.65);sounding=o;
+      const a=await context();await loadStrings();if(id!==generation)return;
+      const o=guitar(a,n,hz(n),a.currentTime,2,$('#stringVoice').value,.34);
+      sounding=o;
       o.onended=()=>{if(sounding===o)sounding=null};
     }catch{alert('浏览器未能启动音频，请检查声音权限。')}
   }
@@ -126,7 +174,7 @@ const all=s=>[...document.querySelectorAll(s)];
       s.getAudioTracks()[0].onended=()=>{if(id===generation)closeMic()};sample(0);
     }catch(e){if(id===generation){closeMic();$('#hint').textContent='无法使用麦克风，请检查系统与浏览器权限。仍可点 ♪ 听音调弦。'}}
   };
-  const stop=mountGuitarLab({context,hz,name,read,save});
+  const stop=mountGuitarLab({context,hz,name,read,save,guitar,loadStrings});
   const options=(sel,values)=>values.forEach(v=>$(sel).add(new Option(v,v)));
   options('#shift',Array.from({length:25},(_,i)=>i-12));$('#shift').value='0';
   options('#capo',Array.from({length:13},(_,i)=>i));

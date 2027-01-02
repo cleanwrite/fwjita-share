@@ -45,12 +45,12 @@
 <script defer src="assets/js/community-v3.js?v=11"></script>
 <script defer src="assets/js/upload.js?v=3"></script>
 <script defer src="assets/js/studio.js?v=12"></script>
-<link rel="stylesheet" href="assets/css/lab.css?v=7">
+<link rel="stylesheet" href="assets/css/lab.css?v=8">
 <script defer src="assets/js/exercises.js?v=7"></script>
-<script defer src="assets/js/lab.js?v=7"></script>
-<script defer src="assets/js/practice.js?v=9"></script>
+<script defer src="assets/js/lab.js?v=8"></script>
+<script defer src="assets/js/practice.js?v=10"></script>
 <link rel="stylesheet" href="assets/css/device.css?v=1">
-<script defer src="assets/js/device.js?v=2"></script>
+<script defer src="assets/js/device.js?v=3"></script>
 <link rel="stylesheet" href="assets/css/dark.css?v=1">
 <link rel="stylesheet" href="assets/css/room-v2.css?v=2">
 </head>
@@ -112,7 +112,7 @@
 <div class="neck">
 <div class="spread"><b id="cue"></b><span id="lap"></span></div>
 <div id="liveNeck" aria-hidden="true"><div id="frets"></div><i id="shadow"></i><i id="dot"></i></div>
-<div class="spread"><span id="legend"></span><span id="step"></span></div>
+<div class="spread"><span id="legend"></span><span id="step"></span></div><div class="phraseLine" aria-hidden="true"><span id="progressFill"></span></div>
 </div>
 <div id="roll" aria-label="点击定位到对应动作"></div>
 <div class="spread transport"><button id="rewind" class="quiet" aria-label="回到开头">↺</button><button id="run" class="solid">▶ 开始跟练</button><button id="oneStep" class="quiet">单步</button>
@@ -122,6 +122,8 @@
 <label id="firstFretLabel">起始品 <select id="firstFret"></select></label>
 <label><input type="checkbox" id="lead" checked>预备拍</label>
 <label><input type="checkbox" id="noteOn" checked>示范音</label>
+<label>吉他音色 <select id="stringVoice"><option value="steel">钢弦木吉他</option><option value="nylon">尼龙弦吉他</option><option value="muted">闷音吉他</option></select></label>
+<button id="audition" class="quiet" type="button">♪ 试听</button>
 <label><input type="checkbox" id="clickOn" checked>节拍</label>
 </div>
 <details><summary>分段循环与自动提速</summary><div class="configs"><label>从第 <select id="fromStep"></select> 步</label><label>到第 <select id="toStep"></select> 步</label><button id="whole" class="quiet">恢复整组</button><label><input id="faster" type="checkbox">每轮 +2 BPM</label></div></details>
