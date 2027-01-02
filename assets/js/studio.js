@@ -172,7 +172,7 @@
   let courseOpened=false;
   function beginLessons(){
     if(!orderedLessons().length)return;
-    $('[data-view="all"]').click();
+    $('[data-view="study"]').click();
     $('#category').value=course;
     $('#order').value='name';
     render();
@@ -180,7 +180,25 @@
     history.replaceState(null,'','#beginner');
     $('#lessonIntro').scrollIntoView({block:'start'});
   }
-  $('#beginLessons').onclick=beginLessons;
+  $('#beginLessons').onclick=$('#courseStart').onclick=beginLessons;
+  const guides=[
+    ['先看最下面那条线','把琴横放在腿上，离脸最近的粗弦是 6 弦，对应六线谱最下面的线。最细的 1 弦画在最上面。','数字写在哪条线上就拨哪根弦。0 表示空弦，3 表示左手按在第 3 品金属丝靠琴头的一侧。','打开第一课，先用手指沿谱面从左向右数一遍，再慢慢拨弦。','beginner','打开零基础课程'],
+    ['把四拍弹成一条直线','节拍器设为 60 BPM、4/4 拍。左手轻贴琴弦消音，右手在每一拍向下拨一次。','连做四小节。然后在每两声之间加入一次上拨，嘴里数「一、和、二、和、三、和、四、和」。','如果上拨越来越急，回到每拍一次。能连弹三轮再加 5 BPM。','tempo','打开节拍器'],
+    ['换弦时先把速度放慢','左手食指按 3 弦 1 品，指尖靠近品丝。每弹一声停一下，听是否有杂音。','改为交替拨 3 弦和 2 弦，保持手腕放松，用空闲手指轻触不需要发声的弦。','进入指法跟练，选换弦练习。先慢练两轮，再逐步减少换弦前的停顿。','fingers','进入指法跟练'],
+    ['从 C 和弦开始读图','和弦图从左到右依次是 6 到 1 弦。× 表示跳过，○ 表示空弦，实心点表示要按的位置。','选择 C，从第 5 弦开始逐根拨响。若某根弦发闷，检查前一根弦的手指有没有碰到它。','点「用这张图反查和弦」，把 2 弦的 1 品改为空弦，听听变化，再看看新和弦的名字。','chords','打开和弦速查']
+  ];
+  all('[data-lesson]').forEach(btn=>btn.onclick=()=>{
+    const [title,a,b,c,id,label]=guides[Number(btn.dataset.lesson)];
+    all('[data-lesson]').forEach(el=>el.setAttribute('aria-expanded',el===btn));
+    $('#tutorial h2').textContent=title;
+    $('#tutorial ol').replaceChildren(...[a,b,c].map(text=>make('li',text)));
+    $('#lessonAction').href='#'+id;
+    $('#lessonAction').textContent=label+' →';
+    $('#tutorial').hidden=false;
+    $('#tutorial').scrollIntoView({block:'nearest'});
+  });
+  $('#endTutorial').onclick=()=>{$('#tutorial').hidden=true;all('[data-lesson]').forEach(el=>el.setAttribute('aria-expanded',false))};
+  $('#backSongs').onclick=()=>$('[data-view="all"]').click();
   function lessonInfo(tab){
     const box=$('#lessonNote');
     const sequence=orderedLessons();
@@ -225,29 +243,35 @@
   let tabs=catalogReady&&typeof tabsData!=='undefined'?tabsData.map(prepare):[];
   const skills=t=>(t.skills||'').split(/[、，,\s/]+/).filter(Boolean);
   let section='';
+  const isLesson=t=>t.section==='教学与改编'||t.category===course||/教学|练习|教程|教材|练习曲|基本功/.test([t.category,t.section,t.title].join(' '));
+  const collection=()=>view==='all'?tabs.filter(t=>!isLesson(t)):view==='study'?tabs.filter(isLesson):tabs;
   function rebuild(){
+    const items=collection();
     const skill=$('#skillFilter'),previous=skill.value;
-    const namesOfSkills=[...new Set(tabs.flatMap(skills))].sort();
+    const namesOfSkills=[...new Set(items.flatMap(skills))].sort();
     skill.replaceChildren(new Option('全部技巧',''),...namesOfSkills.map(s=>new Option(s,s)));
     if(namesOfSkills.includes(previous))skill.value=previous;
     skill.hidden=!namesOfSkills.length;
     const picker=$('#category');
     const current=picker.value;
-    const scoped=tabs.filter(t=>!section||t.section===section);
+    const scoped=items.filter(t=>!section||t.section===section);
     const categories=[...new Set(scoped.map(t=>t.category))].sort((a,b)=>a.localeCompare(b,'zh'));
     picker.replaceChildren(new Option('全部分类',''));
     for(const name of categories)picker.add(new Option(name,name));
     if(categories.includes(current))picker.value=current;
-    const names=[...new Set(tabs.map(t=>t.section).filter(Boolean))];
+    const names=[...new Set(items.map(t=>t.section).filter(Boolean))];
     $('#sections').replaceChildren(...(names.length?['',...names]:[]).map(name=>{
-      const count=name?tabs.filter(t=>t.section===name).length:tabs.length;
+      const count=name?items.filter(t=>t.section===name).length:items.length;
       const btn=button((name||'全部分区')+'  '+count,()=>{
         section=name;picker.value='';limit=20;rebuild();render();
       });
       btn.setAttribute('aria-pressed',name===section);
       return btn;
     }));
-    $('#stats').textContent=tabs.length+' 份曲谱 · '+new Set(tabs.map(t=>t.category)).size+' 个分类';
+    $('#stats').textContent=items.length+' 份曲谱 · '+new Set(items.map(t=>t.category)).size+' 个分类';
+    $('#sections').hidden=names.length<2;
+    $('#courseStart').disabled=!orderedLessons().length;
+    $('#sections').setAttribute('aria-label',view==='study'?'学习分区':'分区');
   }
   let view='all',format='',limit=20,visible=[];
   const heart='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3.5 12C-2 5 7 0 12 6c5-6 14-1 8.5 6Z"/></svg>';
@@ -298,7 +322,7 @@
     const words=$('#q').value.trim().toLowerCase().split(/\s+/);
     const category=$('#category').value;
     $('#beginLessons').hidden=!tabs.some(t=>t.category===course);
-    if(courseOpened&&location.hash==='#beginner'&&(category!==course||view!=='all'))history.replaceState(null,'',location.pathname+location.search);
+    if(courseOpened&&location.hash==='#beginner'&&(category!==course||view!=='study'))history.replaceState(null,'',view==='study'?'#study':location.pathname+location.search);
     resumeCard();
     const level=$('#levelFilter'),skill=$('#skillFilter');
     const filters=[
@@ -309,7 +333,7 @@
       ['分类',category,t=>t.category===category,()=>{$('#category').value=''}],
       ['格式',formats[format],t=>t.files[format],()=>{format=''}]
     ].filter(([,value])=>value);
-    const pool=view==='all'?tabs:tabs.filter(t=>lists[view]?.includes(t.id));
+    const pool=['all','study'].includes(view)?collection():tabs.filter(t=>lists[view]?.includes(t.id));
     visible=pool.filter(t=>filters.every(f=>f[2](t)));
     const chips=$('#filterChips');
     $('#activeFilters').hidden=!filters.length;
@@ -374,7 +398,19 @@
     all('[data-view]').forEach(el=>el.setAttribute('aria-pressed',el===b));
     $('#practice').hidden=view!=='practice';
     $('#library').hidden=view==='practice';
-    $('#heading').textContent=b.textContent;
+    const study=view==='study';
+    $('#school').hidden=!study;
+    $('#library').classList.toggle('studying',study);
+    $('#library').classList.toggle('personal',['stars','recent'].includes(view));
+    $('#collections').hidden=study;
+    $('#backSongs').setAttribute('aria-pressed',view==='all');
+    if(['stars','recent'].includes(view))$('[data-view="all"]').setAttribute('aria-pressed','true');
+    $('#heading').textContent=study?'教学与练习谱':view==='all'?'歌曲曲库':b.textContent;
+    $('#order').value=study?'name':'new';
+    if(study)history.replaceState(null,'','#study');
+    else if(['#study','#beginner'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
+    all('[data-quick]').forEach(el=>el.setAttribute('aria-pressed',false));
+    $('#q').placeholder=study?'搜索练习谱、课程、技巧…':'搜索曲名、技巧、演奏者…';
     if(view!=='practice'){
       document.dispatchEvent(new Event('leavepractice'));
       reset();
@@ -540,6 +576,8 @@
     localURL=URL.createObjectURL(file);
     show({title:file.name,files:ext==='pdf'?{pdf:localURL}:ext.startsWith('gp')?{gp:localURL}:{images:[localURL]}});
   };
+  if(location.hash==='#study')$('[data-view="study"]').click();
+  window.addEventListener('hashchange',()=>{if(location.hash==='#study')$('[data-view="study"]').click()});
   rebuild(); render();
   if(!catalogReady)refresh();else openShared();
   document.addEventListener('library-refresh',refresh);

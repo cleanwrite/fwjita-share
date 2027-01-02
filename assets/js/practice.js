@@ -260,17 +260,38 @@ const all=s=>[...document.querySelectorAll(s)];
   const tabs=all('#areas button');
   tabs.forEach((b,i)=>b.onclick=()=>{
     cleanup();tabs.forEach((t,j)=>t.setAttribute('aria-pressed',i===j));all('#practice .tools').forEach((t,j)=>t.hidden=i!==j);
-    if(!$('#practice').hidden)history.replaceState(null,'','#'+b.dataset.tool);
+    if(!$('#practice').hidden){
+      const key=b.dataset.tool;
+      $('#practice').dataset.current=key;
+      const solo=['tempo','tuner'].includes(key);
+      $('#practice').classList.toggle('solo',solo);
+      $('[data-view="practice"]').setAttribute('aria-pressed',!solo);
+      all('[data-quick]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.quick===key));
+      history.replaceState(null,'',key==='chords'&&!$('#reverse').hidden?'#identify':'#'+key);
+    }
+  });
+  all('[data-quick]').forEach(btn=>btn.onclick=()=>{
+    $('[data-view="practice"]').click();
+    tabs.find(t=>t.dataset.tool===btn.dataset.quick).click();
+    window.scrollTo(0,0);
   });
   function openHash(){
-    const selected=tabs.find(b=>'#'+b.dataset.tool===location.hash);
+    const reverse=location.hash==='#identify';
+    const selected=tabs.find(b=>reverse?b.dataset.tool==='chords':'#'+b.dataset.tool===location.hash);
     if(selected)$('[data-view="practice"]').click();
     (selected||tabs[0]).click();
+    if(selected){
+      if(selected.dataset.tool==='chords')$(reverse?'#byShape':'#byName').click();
+      window.scrollTo(0,0);
+    }
   }
   all('[data-view]').forEach(b=>b.addEventListener('click',()=>{
     const section=tabs.find(t=>t.getAttribute('aria-pressed')==='true');
-    if(b.dataset.view==='practice'&&section)history.replaceState(null,'','#'+section.dataset.tool);
-    if(b.dataset.view!=='practice'&&tabs.some(t=>'#'+t.dataset.tool===location.hash))history.replaceState(null,'',location.pathname+location.search);
+    if(b.dataset.view==='practice'){
+      const selected=section&&!['tempo','tuner'].includes(section.dataset.tool)?section:tabs[0];
+      selected.click();
+    }
+    if(b.dataset.view!=='practice'&&(location.hash==='#identify'||tabs.some(t=>'#'+t.dataset.tool===location.hash)))history.replaceState(null,'',location.pathname+location.search);
   }));
   window.addEventListener('hashchange',openHash);
   openHash();

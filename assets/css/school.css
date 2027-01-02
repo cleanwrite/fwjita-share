@@ -1,0 +1,91 @@
+header nav button{display:flex;align-items:center;gap:6px;white-space:nowrap}
+header nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header nav [data-quick]{color:var(--ink)}
+header nav [data-quick] svg{color:#c57514}
+header nav button[aria-pressed=true]{font-weight:750}
+#practice.solo :is(.practice-top,#areas){display:none}
+#practice.solo .route:not(:has(#routeStop:not([hidden]))){display:none}
+#practice.solo .tools{margin-top:6px}
+#practice.solo .tools h2{font-size:clamp(22px,3vw,32px)}
+#collections,.method,.shapeLine,.paths{display:flex;align-items:center;gap:8px}
+#collections{margin:24px 0 0;border-bottom:1px solid var(--line);gap:24px}
+#collections button{color:var(--muted);padding:12px 3px;border-bottom:3px solid transparent;font-size:15px}
+#collections button[aria-pressed=true]{color:var(--ink);border-color:#e88d0d}
+#collections:not([hidden])~.toolrow{margin-top:23px}
+#school .schoolHero{background:linear-gradient(100deg,#173932 18%,#193d34da 49%,#0f3a3411 90%),url(../sunset-1000.webp) right 50% / 66% auto no-repeat,#21463d;color:#fffae6;border-radius:22px;padding:32px 4%}
+.schoolHero small{color:#ffd67e;letter-spacing:.14em}
+.schoolHero h1{font-size:clamp(28px,3.2vw,46px);margin:10px 0}
+.schoolHero p{max-width:65%;line-height:1.75}
+.schoolHero button{color:#38270d;background:#ffd270;padding:10px 17px;border-radius:24px;margin:20px 16px 0 0}
+.schoolHero a{color:#fff;font-weight:600}
+.paths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.paths button,#tutorial{padding:20px;border-radius:16px;text-align:left;border:1px solid var(--line);background:linear-gradient(125deg,#e89a1912,transparent)}
+.paths button:nth-child(even){background:linear-gradient(125deg,#559a891c,transparent)}
+.paths button:hover,.paths button[aria-expanded=true]{border-color:#da991f;color:var(--ink);box-shadow:0 3px 12px #6d4e1212}
+.paths small,.paths span{color:var(--muted);font-size:13px;font-weight:normal}
+.paths strong{display:block;margin:7px 0 4px;font-size:19px}
+#tutorial{margin-top:16px;line-height:1.8}
+#tutorial h2{font-size:20px}
+#tutorial ol{padding-left:1.6em}
+#tutorial a,#loadDiagram{font-weight:bold;text-decoration:underline;text-underline-offset:4px}
+#endTutorial{float:right;font-size:21px}
+#library:is(.studying,.personal) .hero{display:flex;align-items:center;gap:12px;padding:0;margin-top:20px;background:none;overflow:visible;box-shadow:none;color:var(--ink)}
+#library:is(.studying,.personal) .hero :is(.breeze,small,h1,#beginLessons,#reimu),#library:is(.studying,.personal) .hero:before,#library:is(.studying,.personal) .hero:after{display:none}
+#library:is(.studying,.personal) .search{border:1px solid var(--line);box-shadow:none;margin:0;min-width:0;max-width:none;flex:1;background:#fff;color:#222}
+#library:is(.studying,.personal) .search input{min-width:0;color:#222}
+#library:is(.studying,.personal) #shuffle{margin:0;background:#ffcc6b;flex-shrink:0}
+.method{padding:4px;background:#97825916;border-radius:14px;margin:4px 0 18px}
+.method button{flex:1;border-radius:10px}
+.method button[aria-pressed=true]{background:#ffd071;color:#32240d}
+.shapeLine{margin:10px 0;flex-wrap:wrap}
+#reverse :is(input:not([type=checkbox]),select){padding:9px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--bg);width:auto;min-width:0}
+#reverse #shapeInput{flex:1;font:600 19px Consolas,monospace;letter-spacing:.085em}
+#reverse label{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+#reverse input[type=checkbox]{width:17px;height:17px;accent-color:#bd6410}
+#reverse input[aria-invalid=true]{border-color:#d45340}
+#reverse .chordResult{border-radius:16px;padding:14px 18px;color:#f5f5e9;background:#1f4037;line-height:1.7;display:grid;gap:3px;font-size:14px}
+#resultName{font:bold 26px/1.4 Georgia,serif;color:#ffda80}
+#altNames:empty{display:none}
+.scrollShape{justify-content:space-between;margin-bottom:0}
+.scrollShape button,#resetShape{background:#987c6615;border-radius:10px;min-width:42px;font-size:16px}
+#shapeGrid{display:grid;grid-template-columns:29px repeat(6,minmax(0,1fr));gap:0;align-items:center}
+#shapeGrid small{text-align:center;font:13px/2 system-ui;color:var(--muted)}
+#shapeGrid button{position:relative;border-radius:0;font-size:17px;height:40px;padding:0;touch-action:manipulation}
+#shapeGrid .wire{background:linear-gradient(90deg,transparent calc(50% - 1px),#9a896d 50%,transparent calc(50% + 1px));border-bottom:1px solid #a99c85}
+#shapeGrid .wire[aria-pressed=true]{color:#c35c20;font-size:24px}
+#shapeGrid .nut[aria-pressed=true]{background:#ffd783;color:#302411;border-radius:10px}
+#shapeGrid button:hover{background-color:#eba93e30}
+#shapeGrid button:focus-visible{z-index:1}
+#reverse p{font-size:13px;line-height:1.65}
+@media(max-width:1070px){header nav{gap:12px}header nav button{font-size:14px}.paths button{padding:16px}}
+@media(min-width:841px) and (max-width:970px){header nav svg{display:none}header .actions button{font-size:13px;padding:9px}header .brand{font-size:18px}}
+@media(max-width:840px){
+ header nav{gap:4px;width:100%;justify-content:space-between}
+ .paths{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #school .schoolHero{background-size:cover,cover;background-position:center,center;padding:25px 5%}
+ .schoolHero p{max-width:78%;font-size:14px}
+}
+@media(max-width:540px){
+ header nav button{font-size:14px;gap:3px;padding:7px 1px}
+ header nav svg{width:15px;height:15px}
+ #collections{margin-top:11px;gap:19px}
+ #collections button{font-size:14px}
+ .paths button{padding:13px}.paths strong{font-size:16px;margin:4px 0}.paths span,.paths small{font-size:12px;letter-spacing:0}
+ #library:is(.studying,.personal) #shuffle svg{display:none}
+ #library:is(.studying,.personal) .hero{gap:6px}
+ #library:is(.studying,.personal) .search{padding:0 10px;gap:5px}
+ #tutorial{font-size:14px;padding:14px}
+ .schoolHero button,.schoolHero a{font-size:14px}
+ .schoolHero button{margin-right:10px}
+ #shapeGrid{grid-template-columns:22px repeat(6,minmax(0,1fr))}
+ .shapeLine{font-size:14px;gap:5px}
+ #reverse select{font-size:13px;padding:7px}
+}
+@media(max-width:370px){header nav svg{display:none}header nav button{font-size:13px}.paths button{padding:9px}.paths span{font-size:11px}}
+@media(prefers-reduced-motion:no-preference){html:not(.still) :is(#tutorial:not([hidden]),#reverse:not([hidden]),#school:not([hidden])){animation:enterPane .22s ease-out}}
+
+[data-theme=dark] #library:is(.studying,.personal) .search{background:#292c27;color:#f7f2e8}
+[data-theme=dark] #library:is(.studying,.personal) .search input{color:#f7f2e8}
+#school .schoolHero a{text-shadow:0 2px 4px #051b18}
+#practice #shapeGrid .wire[aria-pressed=true]{background-color:transparent;color:#d46323}
+[data-theme=dark] #practice #shapeGrid .wire[aria-pressed=true]{color:#ffc861}

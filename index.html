@@ -44,25 +44,28 @@
 <link rel="stylesheet" href="assets/css/upload.css?v=1">
 <script defer src="assets/js/community-v3.js?v=11"></script>
 <script defer src="assets/js/upload.js?v=3"></script>
-<script defer src="assets/js/studio.js?v=13"></script>
+<script defer src="assets/js/studio.js?v=14"></script>
 <link rel="stylesheet" href="assets/css/lab.css?v=8">
 <script defer src="assets/js/exercises.js?v=7"></script>
 <script defer src="assets/js/lab.js?v=8"></script>
-<script defer src="assets/js/practice.js?v=10"></script>
+<script defer src="assets/js/identify.js?v=1"></script>
+<script defer src="assets/js/practice.js?v=11"></script>
 <link rel="stylesheet" href="assets/css/device.css?v=1">
 <script defer src="assets/js/device.js?v=3"></script>
 <link rel="stylesheet" href="assets/css/dark.css?v=1">
 <link rel="stylesheet" href="assets/css/room-v2.css?v=2">
 <link rel="stylesheet" href="assets/css/festival.css?v=1">
+<link rel="stylesheet" href="assets/css/school.css?v=1">
 </head>
 <body>
 <header class="wrap">
 <a href="./" class="brand"><img src="assets/pick.svg" width="40" height="40" alt="">fw 吉他谱</a>
-<nav aria-label="曲库视图">
-<button data-view="all" aria-pressed="true">全部曲谱</button>
-<button data-view="stars">我的收藏</button>
-<button data-view="recent">最近打开</button>
-<button data-view="practice">练习室</button>
+<nav aria-label="主导航">
+<button data-view="all" aria-pressed="true">曲库</button>
+<button data-view="study">学习专区</button>
+<button data-quick="tempo" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 8 3h7l5 18Zm7-3L20 4m-5 3 4 3M7 17h9"/></svg>节拍器</button>
+<button data-quick="tuner" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a5 5 0 0 0 10 0V3m-5 13v6M5 3h4m6 0h4"/></svg>调音器</button>
+<button data-view="practice">工具箱</button>
 </nav>
 <div class="actions"><button id="openLocal" title="在浏览器中打开本地文件"><svg viewBox="0 0 24 24"><path d="M3 18V5h6l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg> 本地读谱</button>
 <input type="file" hidden id="file" accept=".gp,.gp3,.gp4,.gp5,.gp7,.gp8,.gpx,.pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp">
@@ -70,6 +73,17 @@
 </header>
 <main class="wrap">
 <div id="library">
+<section id="school" hidden>
+<div class="schoolHero"><small>FW GUITAR　/　LESSONS</small><h1>从第一根弦开始。</h1><p>跟着六线谱学会读谱、换弦，再把旋律连起来。</p>
+<button id="courseStart">零基础 12 课　→</button><a href="#fingers">指法跟练 ↗</a></div>
+<div class="paths" aria-label="自学小课">
+<button data-lesson="0"><small>01　入门</small><strong>读懂六线谱</strong><span>弦序 · 品位 · 空弦</span></button>
+<button data-lesson="1"><small>02　节奏</small><strong>练稳右手</strong><span>四拍 · 交替拨弦</span></button>
+<button data-lesson="2"><small>03　换弦</small><strong>让两手合拍</strong><span>落指 · 放松 · 消音</span></button>
+<button data-lesson="3"><small>04　和弦</small><strong>认识和弦图</strong><span>读图 · 分解 · 反查</span></button>
+</div>
+<section id="tutorial" hidden><button id="endTutorial" aria-label="关闭小课">×</button><h2></h2><ol></ol><a id="lessonAction"></a></section>
+</section>
 <section class="hero">
 <div class="breeze" aria-hidden="true"></div>
 <small>FW GUITAR &nbsp; / &nbsp; <span id="stats"></span></small>
@@ -83,9 +97,10 @@
 <span class="say">抽个练琴签</span><i aria-hidden="true">♪</i><i aria-hidden="true">♫</i>
 </button>
 </section>
+<div id="collections" role="group" aria-label="我的曲库"><button id="backSongs" aria-pressed="true">歌曲</button><button data-view="stars">我的收藏</button><button data-view="recent">最近打开</button></div>
 <section id="resume" hidden aria-label="继续练习"></section>
 <div class="toolrow">
-<h2 id="heading">全部曲谱</h2>
+<h2 id="heading">歌曲曲库</h2>
 <div class="filters" aria-label="曲谱格式"><button data-format="" aria-pressed="true">全部</button><button data-format="gp">Guitar Pro</button><button data-format="pdf">PDF</button><button data-format="images">图片</button></div>
 <select id="category" aria-label="分类"><option value="">全部分类</option></select>
 <select id="order" aria-label="排序"><option value="new">最新收录</option><option value="name">曲名排序</option><option value="old">最早收录</option></select>
@@ -104,7 +119,7 @@
 <section id="practice" hidden>
 <div class="practice-top"><small>PRACTICE ROOM</small><h1>练习室</h1><p>先调准每根弦，再跟着节拍慢慢练。</p></div>
 <div class="route"><div><small>DAILY PRACTICE</small><strong>每日十分钟</strong></div><div id="routeSteps"><button data-step="0">01　热身 2′</button><button data-step="1">02　节奏 3′</button><button data-step="2">03　练曲 5′</button></div><span id="routeTime"></span><button id="routeStop" hidden>结束并记录</button></div>
-<div id="areas" role="group" aria-label="练习工具"><button data-tool="fingers">指法跟练</button><button data-tool="tempo">节拍器</button><button data-tool="tuner">调音器</button><button data-tool="chords">和弦移调</button><button data-tool="scales">指板音阶</button><button data-tool="log">练习记录</button></div>
+<div id="areas" role="group" aria-label="练习工具"><button data-tool="fingers">指法跟练</button><button data-tool="tempo">节拍器</button><button data-tool="tuner">调音器</button><button data-tool="chords">和弦速查</button><button data-tool="scales">指板音阶</button><button data-tool="log">练习记录</button></div>
 <div class="tools lab" id="fingerLab">
 <section class="shelf">
 <div class="spread"><small>EXERCISES</small><span title="完整播放计一次，不判断弹奏准确度" id="finished"></span></div>
@@ -166,7 +181,18 @@
 <section><small>REFERENCE</small><h2>六弦校音</h2><div id="strings"></div><p>点弦名锁定目标。点 ♪ 听标准音，无需麦克风。请调低音量，单独拨响一根空弦。</p><p>指针偏左时缓慢拧紧，偏右时松弦。偏差超过半音时先核对弦号和八度，避免过紧。</p></section>
 </div>
 <div class="tools" hidden>
-<section><small>04 / CHORDS</small><h2>和弦速查</h2><div id="chords"></div><div id="diagram"></div><p>从左到右为 6 弦到 1 弦。× 不弹，○ 空弦。实心圆是按弦位置。</p></section>
+<section><small>04 / CHORDS</small><h2>和弦速查</h2>
+<div class="method"><button id="byName" aria-pressed="true">看和弦图</button><button id="byShape" aria-pressed="false">按指法反查</button></div>
+<div id="reverse" hidden>
+<label for="shapeInput">从 6 弦到 1 弦，X 不弹，0 空弦</label>
+<div class="shapeLine"><input id="shapeInput" value="x32010" maxlength="42" spellcheck="false" autocomplete="off" aria-describedby="resultDetails"><button id="resetShape">清空</button></div>
+<div class="shapeLine"><select id="shapeTune" aria-label="反查调弦"></select><select id="shapeCapo" aria-label="反查变调夹"></select><label><input type="checkbox" id="shapeFlat">降号</label></div>
+<div class="chordResult" role="status"><strong id="resultName"></strong><span id="resultDetails"></span><span id="altNames"></span></div>
+<div class="shapeLine scrollShape"><button id="fretDown" aria-label="低一品">−</button><span id="rangeLabel"></span><button id="fretUp" aria-label="高一品">＋</button></div>
+<div id="shapeGrid" aria-label="指法输入指板"></div>
+<p>点格子选品位。高把位请用空格分隔，例如 x 10 12 12 12 10。结果按实际音高计算，和弦名也取决于上下文。</p>
+</div>
+<div id="known"><div id="chords"></div><div id="diagram"></div><p>从左到右为 6 弦到 1 弦。× 不弹，○ 空弦。实心圆是按弦位置。</p><button id="loadDiagram">用这张图反查和弦 →</button></div></section>
 <section><small>CAPO</small><h2>变调夹与移调</h2><label>输入和弦，用空格分开<input id="progression" maxlength="240" value="C G Am F"></label><div class="row"><label>升降 <select id="shift"></select> 半音</label><label>夹 <select id="capo"></select> 品</label></div><p>实际听到的和弦</p><strong id="actual"></strong><p>夹好变调夹后，按这些指法</p><strong id="fingers"></strong><p>支持升降号、七和弦和斜杠低音，例如 D/F#。按标准调弦换算。</p></section></div>
 <div class="tools" hidden><section><small>05 / FRETBOARD</small><h2>指板找音</h2><div class="row"><select id="rootNote" aria-label="根音"></select><select id="modeName" aria-label="音阶"><option>大调</option><option>自然小调</option><option>大调五声音阶</option><option>小调五声音阶</option><option>只看根音</option><option>全部音名</option></select></div><div id="board"></div><p>标准调弦 · 上方为 1 弦，橙色为根音。左右滑动看完整指板，点击任意品位试听。</p></section></div>
 <div class="tools" hidden><section><small>06 / FOCUS</small><h2>定时练习</h2><select id="minutes" aria-label="练习时长"><option>2</option><option>3</option><option>5</option><option selected>10</option><option>15</option><option>25</option><option>30</option></select> 分钟<strong id="clockFace"></strong><div class="row"><button class="solid" id="clockStart">开始练习</button><button id="clockEnd">结束并记录</button></div><p>可以切换到其他工具。暂停时不计时，满 1 分钟后可记录。关闭网页会结束本次计时。</p></section><section><small>THIS WEEK</small><h2>本周练习</h2><div id="week"></div><p id="total"></p><button data-open-storage class="storageLink">本机数据与备份 →</button></section></div>
