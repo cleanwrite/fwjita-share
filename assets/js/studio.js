@@ -557,3 +557,44 @@
     }
   }
 })();
+
+;(()=>{
+  const $=s=>document.querySelector(s);
+  const motion=$('#decorMotion');
+  const still=off=>document.documentElement.classList.toggle('still',off);
+  try{motion.checked=localStorage.getItem('fw-decor-still')!=='1'}catch{}
+  still(!motion.checked);
+  motion.onchange=()=>{
+    still(!motion.checked);
+    try{localStorage.setItem('fw-decor-still',motion.checked?'0':'1')}catch{}
+  };
+  [3,15,23,46,57,68,83].forEach((x,i)=>{
+    const leaf=document.createElement('b');
+    leaf.style.cssText='--x:'+x+'%;--wait:-'+(i*3.7%10)+'s';
+    $('.breeze').append(leaf);
+  });
+  const tips=[
+    ['指尖散步','fingers','选一个四指练习，先用慢速弹两轮。让手指靠近品丝，抬指时别离弦太远。','指法跟练'],
+    ['留出空拍','tempo','把节拍器调到 60 BPM，数着一二三四。第一遍每拍拨弦，第二遍只在二、四拍拨弦，交替练四轮。','节拍器'],
+    ['听准一根弦','tuner','先听最粗的六弦，拨响后等声音稳定，再看指针。调到 E2 后，试试凭耳朵判断五弦是否偏高。','调音器'],
+    ['找出同一个音','scales','在指板上选 C 大调，找出三个不同位置的 C。边唱边弹，听听它们的音高差别。','指板音阶'],
+    ['换一个调','chords','试着把 C、F、G 三个和弦往上移两个半音。先猜一猜答案，再用工具核对。','和弦移调'],
+    ['稳住右手','tempo','用左手轻触琴弦消音。打开节拍器，跟着每拍先下扫一次，再试试每拍下扫、上扫各一次，保持音量均匀。','节拍器'],
+    ['换弦不抢拍','fingers','挑一个跨弦练习，专门听换弦前后两个音。能连续弹准三次，再加 5 BPM。','指法跟练'],
+    ['今天的一个进步','log','记下今天弹稳的速度，以及最容易卡住的地方。下次从这一小段开始热身。','练习记录']
+  ];
+  const dialog=$('#practiceTips'),link=$('#tipLink');
+  let bag=[];
+  function draw(){
+    if(!bag.length)bag=tips.slice();
+    const [name,id,text,label]=bag.splice(Math.floor(Math.random()*bag.length),1)[0];
+    $('#tipTitle').textContent='练琴签 · '+name;
+    $('#tipText').textContent=text;
+    link.href='#'+id;
+    link.textContent=label+' →';
+  }
+  $('#reimu').onclick=()=>{draw();dialog.showModal()};
+  $('#nextTip').onclick=draw;
+  $('#tipClose').onclick=()=>dialog.close();
+  link.onclick=()=>dialog.close();
+})();

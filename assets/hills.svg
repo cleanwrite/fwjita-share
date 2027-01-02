@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="360" viewBox="0 0 850 360">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffba61"/><stop offset=".65" stop-color="#ffdc8b"/><stop offset="1" stop-color="#ffd787"/></linearGradient>
+ <linearGradient id="mist"><stop stop-color="#ffd98a"/><stop offset=".45" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>
+ <pattern id="waves" width="56" height="28" patternUnits="userSpaceOnUse"><g stroke="#fbf3cc" stroke-width="1" fill="none"><path d="M0 28a28 28 0 0 1 56 0M4 28a24 24 0 0 1 48 0M8 28a20 20 0 0 1 40 0M12 28a16 16 0 0 1 32 0M16 28a12 12 0 0 1 24 0M20 28a8 8 0 0 1 16 0"/></g></pattern>
+ <g id="star" fill="#fffde4"><path d="M0-13Q1-1 10 0 1 1 0 13-1 1-10 0-1-1 0-13"/></g>
+ <path id="cloud" d="M0 0h96a4 4 0 0 1 0 8H60a4 4 0 0 0 0 8h90a3 3 0 0 1 0 6H18a4 4 0 0 1 0-8h16a3 3 0 0 0 0-6H0a4 4 0 0 1 0-8"/>
+ <path id="branch" d="M0 0q72 34 106 80l62 3-56 5 26 32q-15-10-34-32L68 58l14 29-28-39L0 21"/>
+ <path id="flower" d="M0 0q-29-24-8-37L0-33 8-37Q28-23 0 0"/>
+ <g id="bloom"><use href="#flower"/><use href="#flower" transform="rotate(72)"/><use href="#flower" transform="rotate(144)"/><use href="#flower" transform="rotate(216)"/><use href="#flower" transform="rotate(288)"/><circle r="7" fill="#ffd782"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h850v360H0z"/>
+<circle cx="530" cy="187" r="165" fill="#fff3b4"/>
+<circle cx="530" cy="187" r="172" fill="none" stroke="#fff9cd" stroke-width="2"/>
+<g fill="#ffface" opacity=".9"><use href="#cloud" x="237" y="77"/><use href="#cloud" x="658" y="98"/><use href="#cloud" x="97" y="159"/></g>
+<path fill="#e9a15b" d="M0 296l208-84 31 4 57-16 64-6 91 41 67 16 86-30 81-22 71-42 24 2 70-52v253H0"/>
+<path fill="#c87040" d="M0 289l147-26 84 33 155-72 86 26 109 20 58 1 59-12 32-34 42-4 78-41v180H0"/>
+<path fill="#71503c" d="M0 349q115-117 250-52t224-2l211-8 92-37 73-32v142H0z"/>
+<path fill="#234a40" d="M0 360q110-43 255-19t254-32q121 32 207-15t134-36v102"/>
+<path fill="url(#waves)" opacity=".28" d="M300 360q210-38 303-20t247-64v84"/>
+<use href="#branch" transform="translate(865 -16) scale(-1.3 1.15)" fill="#713b29"/>
+<g fill="#c64730"><use href="#bloom" transform="translate(765 49) scale(.9)"/><use href="#bloom" transform="translate(689 76) scale(.44) rotate(24)"/><use href="#bloom" transform="translate(820 90) scale(.7) rotate(37)"/><use href="#bloom" transform="translate(843 22) scale(1.04)"/></g>
+<g fill="#fff4cd"><use href="#bloom" transform="translate(795 64) scale(.5)"/><use href="#bloom" transform="translate(743 5) scale(.64) rotate(26)"/><use href="#bloom" transform="translate(720 83) scale(.35)"/></g>
+<path fill="url(#mist)" d="M0 0h850v360H0z"/>
+<use href="#star" x="281" y="142"/><use href="#star" x="696" y="250"/><use href="#star" x="327" y="219"/>
+</svg>

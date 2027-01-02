@@ -1,0 +1,91 @@
+/* Small stage, static player and animated accents */
+body{background-color:var(--bg);background-image:radial-gradient(ellipse at left 240px,#ffc84f20,transparent 46%),radial-gradient(ellipse at right 450px,#8cc5ab19,transparent 45%);background-repeat:no-repeat;background-size:100% 1200px}
+#library .hero{background:#ffd98a;box-shadow:0 8px 22px #7644160c}
+#library .hero:before{background:url(../hills.svg) right bottom/auto 100% no-repeat}
+#library .hero h1{font-weight:850}
+#library .hero small{letter-spacing:.1em}
+#library .search{border-radius:15px}
+.hero #shuffle{background:#fff4d1b8;padding:10px 16px;margin:13px 0 0;border-radius:30px;color:#442710;font-weight:600}
+.hero #shuffle:hover{background:#fff7e0}
+.hero #beginLessons{margin-left:6px}
+#reimu{position:absolute;display:block;bottom:1.5%;right:calc(26% - 15px);transform:translateX(50%);height:96%;width:auto;aspect-ratio:360/329;background:none;padding:0;border:0;isolation:isolate}
+#reimu:focus-visible{outline:3px dashed #7c3818;outline-offset:-6px;border-radius:35%}
+#reimu img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 2px #60321b33)}
+#reimu .say{position:absolute;top:15%;left:-12%;font-size:13px;font-weight:650;color:#70311e;background:#fff8dd;transform:rotate(-6deg);padding:7px 14px;border-radius:12px;box-shadow:0 3px 0 #8947182b}
+#reimu .say:after{content:"";position:absolute;bottom:-7px;right:15px;border:8px solid transparent;border-right-color:#fff8dd;transform:rotate(4deg)}
+#reimu i{font:700 26px Georgia,serif;color:#802e22;position:absolute;right:8%;top:26%;pointer-events:none}
+#reimu i+i{right:84%;top:34%;font-size:21px}
+.breeze{position:absolute;right:0;inset-block:0;width:52%;overflow:hidden;z-index:-1;pointer-events:none}
+.breeze b{display:none;position:absolute;top:-16px;right:var(--x);background:#ffede0;border-radius:100% 0 100% 0;width:9px;height:14px}
+.breeze b:nth-child(even){background:#d45132}
+#practiceTips{max-width:min(92vw,410px);border-radius:22px;padding:26px;text-align:center;color:var(--ink);background:var(--bg);border:1px solid var(--line)}
+#practiceTips img{display:block;width:130px;height:auto;margin:0 auto 10px}
+#practiceTips h2{font-size:21px}
+#practiceTips p{line-height:1.85;margin:12px 0 20px;text-align:left}
+#practiceTips form{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#tipClose{position:absolute;right:14px;top:14px;font-size:25px}
+#tipLink{background:#ffca60;color:#37210e;border-radius:12px;padding:10px 15px;font-weight:700}
+#fx{margin-inline-end:auto;display:flex;align-items:center;gap:9px;cursor:pointer}
+#fx input{accent-color:#96601b;height:16px;width:16px}
+#practice .practice-top:before{background:linear-gradient(90deg,#ffd77b 5%,#ffd77bf5 34%,transparent 72%),url(../sunset-1000.webp) right 48% / max(64%,630px) auto no-repeat}
+#practice .practice-top{box-shadow:inset 0 0 0 1px #ba680519}
+#practice .practice-top p{max-width:54%}
+@keyframes sing{0%,100%{opacity:.08;transform:translate(0,4px) rotate(9deg)}36%{opacity:1}85%{opacity:.05;transform:translate(9px,-26px) rotate(-13deg)}}
+@keyframes drifting{0%{transform:translate(0,0) rotate(12deg)}38%{transform:translate(-60px,156px) rotate(200deg) rotateX(75deg)}75%{transform:translate(-24px,290px) rotate(290deg)}100%{transform:translate(-100px,440px) rotate(440deg)}}
+@keyframes save-tab{50%{transform:scale(1.24) rotate(-8deg)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) #reimu i{animation:sing 3s ease-in-out infinite}
+ html:not(.still) #reimu i+i{animation-delay:-1.6s}
+ html:not(.still) .breeze b{display:block;animation:drifting 10s linear var(--wait) infinite}
+ html:not(.still) #reimu .say{transition:transform .22s ease}
+ html:not(.still) #reimu:hover .say{transform:translateY(-3px) rotate(2deg)}
+ html:not(.still) .heart:active svg{animation:save-tab .16s ease-out}
+ html:not(.still) .song .art:after{transition:transform .56s ease}
+ html:not(.still) .song:hover .art:after{transform:rotate(120deg)}
+}
+html.still :is(.song,#progressFill,#roll button,#exList button){transition:none}
+html.still .song:hover{transform:none}
+@media(prefers-reduced-motion:reduce){#fx{display:none}}
+@media(max-width:1100px){
+ #library .hero:before{background-size:auto 100%;background-position:calc(100% + 60px) center}
+ #library .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffd98a 21%,transparent 64%);z-index:-1;pointer-events:none}
+ #reimu{max-width:43%;right:24%}
+ #reimu .say{left:-4%;font-size:12px}
+}
+@media(max-width:760px){
+ #library .hero{padding:25px 4% 18px}
+ #library .hero:before{background-position:calc(100% + 68px) bottom}
+ #library .hero h1{font-size:clamp(24px,4.4vw,32px)}
+ #library .hero small{font-size:10px;letter-spacing:.04em}
+ #library .search{max-width:55%;height:45px}
+ #reimu .say{top:11%;left:-3%;font-size:11px;padding:5px 9px}
+ #reimu i{font-size:19px}
+ .hero #shuffle,.hero #beginLessons{font-size:13px;padding:8px 12px}
+ #practice .practice-top:before{background:linear-gradient(100deg,#ffd77b 6%,#ffd77be6 31%,#ffd77b22 83%),url(../sunset-420.webp) 60% center/cover}
+}
+@media(max-width:600px){
+ #library .hero{padding:23px 5% 15px}
+ #library .hero:before{background-size:auto 73%;background-position:calc(100% + 45px) top;mask-image:linear-gradient(black 44%,transparent 72%)}
+ #library .hero:after{background:linear-gradient(90deg,#ffd98a 18%,transparent 72%)}
+ #library .hero h1{font-size:clamp(26px,7.2vw,35px);max-width:52%;margin:9px 0 19px;line-height:1.25}
+ #library .hero small{display:block;max-width:55%;font-size:0}
+ #stats{font-size:11px;letter-spacing:0}
+ #reimu{width:46%;max-width:none;height:53%;right:24%;top:1%}
+ #reimu img{object-position:center bottom}
+ #library .hero h1 span{display:block}
+ #reimu .say{top:5%;left:-9%;font-size:10px;padding:3px 6px}
+ #reimu i{right:0;top:36%}#reimu i+i{right:88%;top:36%;font-size:16px}
+ #library .search{max-width:100%;height:46px;position:relative}
+ .hero #shuffle,.hero #beginLessons{font-size:13px;padding:8px 11px;margin-top:12px}
+ .hero #beginLessons{margin-left:3px}
+ .breeze{height:55%}
+}
+@media(max-width:365px){
+ #library .hero h1{font-size:24px}
+ .hero #shuffle,.hero #beginLessons{font-size:12px;padding:8px}
+}
+body:has(dialog[open]) :is(#reimu i,.breeze b){animation-play-state:paused!important}
+#practiceTips form{margin:0}
+#tipClose{line-height:1;width:44px;height:44px}
+footer.wrap div{flex-wrap:wrap}
+@media(max-width:600px){#reimu{max-height:calc(100% - 118px)}}
